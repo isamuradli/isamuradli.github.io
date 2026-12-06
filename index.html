@@ -185,11 +185,9 @@
                 <a href="projects.html#gpu-io">interactive pipeline visualization</a>
                 <p></p>
                 <p>
-                  An accelerator-native read and write path for HDF5 that keeps scientific data resident on the GPU end to end.
-                  I worked on buffer detection, so that HDF5 finds whether a buffer is in host or GPU memory and applications do not change;
-                  a pluggable memory allocator and a device-side chunk cache; GPU filters and datatype conversion, with an nvCOMP-based
-                  compression pipeline and custom CUDA kernels; and the Virtual File Driver changes with GPUDirect Storage, which streams
-                  chunks zero-copy between GPU memory and storage.
+                  A GPU-native read and write path for HDF5, so scientific data can stay on the GPU instead of going through host memory.
+                  I worked on buffer-location detection (no application changes), a pluggable memory allocator and a GPU-side chunk cache,
+                  GPU filters and type conversion built on nvCOMP and custom CUDA kernels, and Virtual File Driver support for GPUDirect Storage.
                 </p>
               </td>
             </tr>

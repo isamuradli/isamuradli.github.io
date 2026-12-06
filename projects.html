@@ -120,6 +120,21 @@
       .xl { display: inline-block; width: 18px; height: 4px; background: #111; }
       .note { font-size: 13px; color: var(--muted); }
       .svgwrap { overflow-x: auto; }
+      .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 14px; }
+      @media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+      .tile { background: #000; color: #fff; padding: 14px 14px 12px; border-top: 3px solid #76b900; }
+      .tile .v { font: 700 26px 'Lato', Verdana, sans-serif; color: #76b900; line-height: 1.1; }
+      .tile .l { font-size: 13px; color: #d0d0d0; margin-top: 6px; line-height: 1.35; }
+      table.ba { border-collapse: collapse; width: 100%; }
+      table.ba th, table.ba td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e3e6ea; vertical-align: top; font-size: 13.5px; line-height: 1.4; }
+      table.ba thead th { border-bottom: 2px solid #000; padding-bottom: 8px; }
+      table.ba tbody th { font-weight: 700; width: 26%; color: var(--ink); }
+      table.ba td:nth-child(2) { color: var(--muted); width: 34%; }
+      table.ba td:nth-child(3) { background: #f4f9ea; font-weight: 700; color: #1f2a10; }
+      table.ba td:nth-child(3)::before { content: "\2713"; color: #4c7f00; font-weight: 700; margin-right: 7px; }
+      .pill { display: inline-block; font: 700 12px 'Lato', Verdana, sans-serif; padding: 4px 10px; letter-spacing: .02em; }
+      .pill.c { background: var(--cpu); color: #fff; }
+      .pill.g { background: var(--gpu); color: #000; }
       /* figure 1: dark board */
       #node { border-radius: 6px; }
       #node .node { fill: url(#boardG); stroke: #2f3640; stroke-width: 1.5; }
@@ -154,7 +169,7 @@
       .ln { display: inline-block; width: 18px; border-top: 2px solid #59626d; }
       .ln.fl { border-top: 4px dashed #59626d; }
       #flow { min-width: 660px; }
-      /* NVIDIA-like styling: black, white, green accents */
+      /* accents */
       a { color: #4c7f00; }
       a:hover, a:focus { color: #76b900; }
       .hero { background: #000; color: #fff; padding: 22px 24px 18px; border-left: 6px solid #76b900; margin: 12px 0 22px; }
@@ -174,7 +189,6 @@
       <p class="crumb"><a href="index.html">&larr; Isa Muradli</a></p>
       <h2 style="margin-top:8px">Projects</h2>
 
-      <!-- ===================== GPU-NATIVE HDF5 I/O PIPELINE ===================== -->
       <div class="hero">
         <p class="kicker">NVIDIA internship &middot; 2025</p>
         <h1 id="gpu-io">GPU-Native I/O Pipeline for HDF5</h1>
@@ -182,15 +196,36 @@
       </div>
 
       <p class="lede">
-        HDF5 was built for CPUs. When a GPU application reads a compressed, chunked dataset, the CPU reads the file,
-        caches the chunks in host memory, runs the decompression filters, and only then copies the result to the GPU.
-        This project moves that pipeline onto the accelerator. GPUDirect Storage moves chunks between storage and GPU memory,
-        a chunk cache keeps them in GPU memory, and compression filters run as CUDA kernels. The data stays on the device
-        from end to end, and the application code does not change.
+        HDF5 was designed around the CPU. When a GPU code reads a chunked, compressed dataset, the CPU does all the work first:
+        it reads the file, caches the chunks in host memory, decompresses them, and only then copies the result over to the GPU.
+        During my internship at NVIDIA I worked on moving that pipeline onto the GPU. Chunks come straight from storage into GPU memory
+        with GPUDirect Storage, they are cached there, and the filters run as CUDA kernels. In the common case the data never touches
+        host memory, and existing applications don't need any changes.
       </p>
 
-      <h3>1. Where the data goes: a read, step by step</h3>
-      <p>Select a pipeline, then play the steps. The <span style="color:#2563eb;font-weight:700">blue</span> path is the standard CPU-based HDF5 pipeline, with the data in host memory. The <span style="color:#4c7f00;font-weight:700">green</span> path is the GPU-native pipeline, with the data in GPU memory.</p>
+      <h3>At a glance</h3>
+      <div class="tiles">
+        <div class="tile"><div class="v">2 &rarr; 1</div><div class="l">trips across the interconnect per read</div></div>
+        <div class="tile"><div class="v">None</div><div class="l">staging in host memory</div></div>
+        <div class="tile"><div class="v">GPU</div><div class="l">where decompression and type conversion run</div></div>
+        <div class="tile"><div class="v">0</div><div class="l">changes to application code</div></div>
+      </div>
+
+      <table class="ba">
+        <thead><tr><th></th><th class="c"><span class="pill c">Standard HDF5</span></th><th class="g"><span class="pill g">GPU-native HDF5</span></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">I/O path</th><td>POSIX read and write</td><td>GPUDirect Storage (cuFile)</td></tr>
+          <tr><th scope="row">Chunk cache</th><td>Host memory</td><td>GPU memory</td></tr>
+          <tr><th scope="row">Filters and type conversion</th><td>CPU</td><td>CUDA kernels, nvCOMP for compression</td></tr>
+          <tr><th scope="row">On the interconnect</th><td>Compressed chunks in, then uncompressed data out to the GPU</td><td>Compressed chunks only</td></tr>
+          <tr><th scope="row">The CPU's job</th><td>Moves and transforms every byte</td><td>Issues requests and keeps the metadata</td></tr>
+          <tr><th scope="row">Application changes</th><td>n/a</td><td>None; HDF5 detects where the buffer is</td></tr>
+        </tbody>
+      </table>
+      <p class="figcap">The numbers come from the pipeline design for a chunked, compressed dataset (see the figures below). They are not benchmark results.</p>
+
+      <h3>1. Where the data goes</h3>
+      <p>This follows a single read across the node. Pick a pipeline and press Play: <span style="color:#2563eb;font-weight:700">blue</span> is the standard HDF5 path through host memory, <span style="color:#4c7f00;font-weight:700">green</span> is the GPU-native path.</p>
 
       <div class="fig" id="nodefig">
         <div class="controls">
@@ -276,28 +311,18 @@
           <span><i class="ln"></i> control request (no data)</span>
           <span><i class="ln fl"></i> data on the interconnect</span>
         </div>
-        <p class="figcap">The figure shows the order of operations only. It is not to scale and does not show measured performance. A write (<code>H5Dwrite</code>) goes through the same stages in the opposite direction.</p>
+        <p class="figcap">Not to scale. A write (<code>H5Dwrite</code>) goes through the same stages in reverse.</p>
       </div>
 
-      <table class="cmp">
-        <thead><tr><th></th><th class="c">CPU-based HDF5</th><th class="g">GPU-native HDF5</th></tr></thead>
-        <tbody>
-          <tr><td>I/O calls</td><td>POSIX read / write</td><td>GPUDirect Storage (cuFile)</td></tr>
-          <tr><td>Chunk cache</td><td>Host memory</td><td>GPU memory</td></tr>
-          <tr><td>Filters and datatype conversion</td><td>CPU code</td><td>CUDA kernels (nvCOMP for compression)</td></tr>
-          <tr><td>Data on the interconnect</td><td>Compressed chunks to host, then uncompressed data to GPU</td><td>Compressed chunks only, storage to GPU</td></tr>
-          <tr><td>CPU role</td><td>The full data path</td><td>Issues I/O requests; off the data path</td></tr>
-          <tr><td>Application changes</td><td>&mdash;</td><td>None. HDF5 detects whether the buffer is in host or GPU memory</td></tr>
-        </tbody>
-      </table>
 
-      <h3>2. Inside the library: the GPU-aware I/O pipeline</h3>
+      <h3>2. Inside the library</h3>
       <p>
-        This figure shows the standard pipeline (top) and the GPU-aware pipeline (bottom) at the same time, for a GPU application.
-        Each pipeline has three lanes: the <span style="color:#2563eb;font-weight:700">CPU and host memory</span>, the <span style="color:#4c7f00;font-weight:700">GPU and GPU memory</span>, and storage.
-        A black arrow is a transfer of data into or out of a memory.
-        In the GPU-aware pipeline, the HDF5 library code still runs on the CPU (dashed boxes): it detects the buffer location, keeps the chunk index, launches the CUDA kernels, and issues the GPUDirect Storage requests. The data itself stays in GPU memory.
-        Select write or read and the dataset layout, then play the steps. You can also select a box to go to that stage.
+        Here are both versions of the library together: standard HDF5 on top, the GPU-aware version below.
+        Each has a lane for the <span style="color:#2563eb;font-weight:700">CPU and host memory</span>, one for the <span style="color:#4c7f00;font-weight:700">GPU and its memory</span>, and one for storage.
+        Black arrows are data moving in or out, and a ++ marks a part that works with either kind of memory.
+        Look at the dashed boxes: even in the GPU-aware version, the library code still runs on the CPU. It works out where the buffer lives,
+        keeps the chunk index, launches the kernels and issues the GPUDirect Storage requests, while the data itself stays on the GPU.
+        You can switch between write and read, change the layout, or click a box to jump to it.
       </p>
 
       <div class="fig" id="flowfig">
@@ -343,29 +368,21 @@
             <p class="d loc" id="capGL"></p>
           </div>
         </div>
-        <div class="legend">
-          <span><i class="tk" style="background:#2563eb"></i> data in host memory</span>
-          <span><i class="tk" style="background:#76b900"></i> data in GPU memory</span>
-          <span><i class="sw2"></i> library code on the CPU (control only, no data)</span>
-          <span><i class="xl"></i> transfer in or out</span>
-          <span><i class="sw"></i> memory-location aware (++) component</span>
-        </div>
-        <p class="figcap">The figure is a simplified model of the pipelines from the talk. The steps show the order of the stages, not their duration: the figure does not measure speed. Type conversion runs only when the memory type and the file type differ.</p>
       </div>
 
-      <h3>3. What I built</h3>
-      <p>I worked on all the GPU-aware parts of the pipeline in the figures above:</p>
+      <h3>3. What I worked on</h3>
+      <p>I worked on the GPU-aware pieces shown above:</p>
       <ul>
-        <li><strong>Buffer detection and pipeline composition:</strong> HDF5 detects whether the application buffer is in host memory or GPU memory, and composes the I/O pipeline from components that understand both. Applications do not change.</li>
-        <li><strong>Memory allocation and chunk cache:</strong> a pluggable memory allocation interface that puts buffers on the host or on the GPU, and a device-side chunk cache that keeps untransformed chunks resident in GPU memory.</li>
-        <li><strong>I/O filters and datatype conversion:</strong> an on-device compression and filter pipeline on NVIDIA's <a href="https://developer.nvidia.com/nvcomp">nvCOMP</a> library, with custom CUDA kernels that run across thousands of threads; &ldquo;transfer&rdquo; filters that move data between host and GPU; datatype conversion wrapped as a filter; and wrappers so that existing filters and user conversion routines work transparently.</li>
-        <li><strong>Virtual File Driver and GPUDirect Storage:</strong> flags in the VFD interface that tell where a driver's buffers can be, and <a href="https://docs.nvidia.com/gpudirect-storage/">GPUDirect Storage</a> integration that streams chunks zero-copy between GPU memory and storage.</li>
+        <li>Buffer-location detection, so HDF5 notices a GPU pointer and builds a GPU pipeline on its own. Applications keep making the same calls.</li>
+        <li>A pluggable memory allocator that can place buffers on the host or the GPU, and a chunk cache that lives in GPU memory.</li>
+        <li>GPU filters and type conversion: compression built on <a href="https://developer.nvidia.com/nvcomp">nvCOMP</a> and custom CUDA kernels, &ldquo;transfer&rdquo; filters that move data between host and GPU when a stage only exists on the CPU, type conversion running as a filter, and wrappers so older filters and user conversion routines keep working.</li>
+        <li>Virtual File Driver changes, with flags that say where a driver's buffers may live, and <a href="https://docs.nvidia.com/gpudirect-storage/">GPUDirect Storage</a> support, so chunks go between storage and GPU memory without a copy through the host.</li>
       </ul>
 
       <p class="note">
-        The pipeline design was presented by Quincey Koziol at EuroHUG 2025 in the talk
-        &ldquo;Race Ya! &ndash; An Accelerator-Native I/O Pipeline for HDF5&rdquo;.
-        The figures on this page are my redrawings of the figures in that talk.
+        Quincey Koziol presented the design at EuroHUG 2025 in the talk
+        &ldquo;Race Ya! An Accelerator-Native I/O Pipeline for HDF5&rdquo;.
+        The diagrams on this page are redrawn from that talk.
       </p>
 
       <p style="text-align:right;font-size:small;margin:28px 0 24px;"><a href="index.html">Back to home</a></p>
@@ -377,7 +394,7 @@
       var NS = "http://www.w3.org/2000/svg";
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      /* ---------- geometry ---------- */
+      /* geometry */
       var cStart = [[83,316],[111,316],[83,344],[111,344]];
       var cHost  = [[276,111],[276,138],[276,165],[276,192]];
       var dHost  = [[350,120],[415,120],[350,180],[415,180]];
@@ -423,7 +440,7 @@
         r.setAttribute("stroke-width", "1.2");
       }
 
-      /* ---------- helpers ---------- */
+      /* helpers */
       function clamp(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
       function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
       function stag(p, i) { var w = 0.55, span = (1 - w) / 3; return clamp((p - i * span) / w); }
@@ -441,7 +458,7 @@
         else { el.removeAttribute("marker-end"); }
       }
 
-      /* ---------- story ---------- */
+      /* story */
       var STEPS = {
         cpu: [
           ["The GPU needs data", "A kernel on the GPU needs a chunked, compressed HDF5 dataset. In standard HDF5, only the CPU can start the read."],
@@ -556,7 +573,7 @@
         });
       }
 
-      /* ---------- playback ---------- */
+      /* playback */
       var DUR = 1900, HOLD = 900, last = 0, held = 0, raf = 0;
       function frame(ts) {
         if (!st.playing) { return; }
@@ -613,7 +630,7 @@
 
       buildDots(); render();
 
-      /* ---------- library flow figure: both pipelines in lanes (interactive) ---------- */
+      /* library figure */
       (function () {
         var CX = [169, 282, 396, 509, 622, 736], BW = 100;
         var OY = { S: 0, G: 268 };
@@ -906,7 +923,6 @@
           document.getElementById(cap + "L").textContent = "";
         }
 
-        /* 25% faster than before: 1100 ms move -> 825 ms, 1300 ms hold -> 975 ms */
         var DUR2 = 825, HOLD2 = 975, gp = 1, last2 = 0, held2 = 0, raf2 = 0;
         function frame2(ts) {
           if (!st.playing) { return; }
