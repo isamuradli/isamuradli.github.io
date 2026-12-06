@@ -166,12 +166,12 @@
                     <rect x="56" y="70" width="44" height="6" fill="#e1e5ea"/>
                     <rect x="100" y="30" width="54" height="70" rx="8" fill="#f3f5f7" stroke="#b8c0ca" stroke-width="1.5"/>
                     <text x="127" y="46" text-anchor="middle" font-family="Lato, Verdana, sans-serif" font-size="11" font-weight="700" fill="#222">GPU</text>
-                    <rect x="64" y="66" width="10" height="10" rx="2" fill="#1772d0"/>
-                    <rect x="80" y="66" width="10" height="10" rx="2" fill="#1772d0" opacity="0.7"/>
-                    <rect x="108" y="56" width="17" height="17" rx="2" fill="#dbe9f8" stroke="#1772d0"/>
-                    <rect x="129" y="56" width="17" height="17" rx="2" fill="#dbe9f8" stroke="#1772d0"/>
-                    <rect x="108" y="77" width="17" height="17" rx="2" fill="#dbe9f8" stroke="#1772d0"/>
-                    <rect x="129" y="77" width="17" height="17" rx="2" fill="#dbe9f8" stroke="#1772d0"/>
+                    <rect x="64" y="66" width="10" height="10" rx="2" fill="#76b900"/>
+                    <rect x="80" y="66" width="10" height="10" rx="2" fill="#76b900" opacity="0.7"/>
+                    <rect x="108" y="56" width="17" height="17" rx="2" fill="#eef7dc" stroke="#76b900"/>
+                    <rect x="129" y="56" width="17" height="17" rx="2" fill="#eef7dc" stroke="#76b900"/>
+                    <rect x="108" y="77" width="17" height="17" rx="2" fill="#eef7dc" stroke="#76b900"/>
+                    <rect x="129" y="77" width="17" height="17" rx="2" fill="#eef7dc" stroke="#76b900"/>
                   </svg>
                 </a>
               </td>
@@ -186,9 +186,10 @@
                 <p></p>
                 <p>
                   An accelerator-native read and write path for HDF5 that keeps scientific data resident on the GPU end to end.
-                  I built an nvCOMP-based compression and filter pipeline with custom CUDA kernels, a device-side chunk cache,
-                  and GPUDirect Storage integration that streams chunks zero-copy between GPU memory and storage.
-                  Applications do not change: HDF5 detects whether a buffer is in host or GPU memory.
+                  I worked on buffer detection, so that HDF5 finds whether a buffer is in host or GPU memory and applications do not change;
+                  a pluggable memory allocator and a device-side chunk cache; GPU filters and datatype conversion, with an nvCOMP-based
+                  compression pipeline and custom CUDA kernels; and the Virtual File Driver changes with GPUDirect Storage, which streams
+                  chunks zero-copy between GPU memory and storage.
                 </p>
               </td>
             </tr>

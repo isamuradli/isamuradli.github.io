@@ -8,10 +8,11 @@
     <link rel="stylesheet" type="text/css" href="stylesheet.css">
     <style>
       :root {
-        --cpu: #c2410c;
-        --cpu-soft: #fbe3d6;
-        --gpu: #1772d0;
-        --gpu-soft: #dbe9f8;
+        --cpu: #2563eb;
+        --cpu-soft: #dbe7fd;
+        --gpu: #76b900;
+        --gpu-soft: #eef7dc;
+        --gpu-text: #4c7f00;
         --ink: #222;
         --muted: #5f6670;
         --line: #b8c0ca;
@@ -35,7 +36,7 @@
       .seg button { border: 0; background: #fff; padding: 7px 12px; font: 14px 'Lato', Verdana, sans-serif; cursor: pointer; color: var(--ink); }
       .seg button + button { border-left: 1px solid var(--line); }
       .seg button[aria-pressed="true"][data-mode="cpu"] { background: var(--cpu); color: #fff; }
-      .seg button[aria-pressed="true"][data-mode="gpu"] { background: var(--gpu); color: #fff; }
+      .seg button[aria-pressed="true"][data-mode="gpu"] { background: var(--gpu); color: #000; font-weight: 700; }
       .transport { display: inline-flex; gap: 6px; }
       .transport button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 11px; font: 14px 'Lato', Verdana, sans-serif; cursor: pointer; color: var(--ink); min-width: 40px; }
       .transport button:hover, .seg button:hover { filter: brightness(0.96); }
@@ -68,24 +69,39 @@
       table.cmp th, table.cmp td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e3e6ea; vertical-align: top; font-size: 13.5px; }
       table.cmp th { font-weight: 700; }
       table.cmp th.c { color: var(--cpu); }
-      table.cmp th.g { color: var(--gpu); }
+      table.cmp th.g { color: var(--gpu-text); }
 
       /* library flow figure */
-      .fbox rect { fill: #fff; stroke: var(--line); stroke-width: 1.5; }
+      .fbox rect { fill: #fff; stroke: var(--line); stroke-width: 1.5; transition: fill .2s, stroke .2s; }
       .fbox.pp rect { stroke: var(--gpu); stroke-width: 2; }
-      .fbox[role="button"] { cursor: pointer; }
-      .fbox[role="button"]:hover rect, .fbox.sel rect { fill: var(--gpu-soft); }
+      .fbox { cursor: pointer; transition: opacity .25s; }
+      .fbox:hover rect { fill: #f3f5f7; }
+      .fbox.seen rect { stroke: #7d8793; }
+      .fbox.pp.seen rect { stroke: var(--gpu); }
+      .fbox.off { opacity: .35; }
+      .fbox.cur.h rect { fill: var(--cpu-soft); stroke: var(--cpu); stroke-width: 2.5; }
+      .fbox.cur.g rect { fill: var(--gpu-soft); stroke: var(--gpu); stroke-width: 2.5; }
+      .seg-lay button[aria-pressed="true"] { background: #1a1a1a; color: #fff; }
+      .caption .loc { font-size: 12.5px; margin-top: 4px; }
+      .tk { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
       .fframe { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 5 4; }
       .farrow { stroke: #59626d; stroke-width: 1.6; fill: none; }
-      .mine { fill: #f09228; }
-      .info { background: var(--panel); border-radius: 8px; padding: 10px 14px; margin-top: 10px; min-height: 60px; }
-      .info .t { font-weight: 700; margin: 0 0 2px; }
-      .info p { margin: 0; }
       .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
       .legend span { display: inline-flex; align-items: center; gap: 6px; }
       .sw { display: inline-block; width: 16px; height: 12px; border-radius: 2px; border: 2px solid var(--gpu); background: #fff; box-sizing: border-box; }
-      .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #f09228; }
       .note { font-size: 13px; color: var(--muted); }
+      /* NVIDIA-like styling: black, white, green accents */
+      a { color: #4c7f00; }
+      a:hover, a:focus { color: #76b900; }
+      .hero { background: #000; color: #fff; padding: 22px 24px 18px; border-left: 6px solid #76b900; margin: 12px 0 22px; }
+      .hero .kicker { color: #76b900; font: 700 12px 'Lato', Verdana, sans-serif; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 6px; }
+      .hero h1 { color: #fff; margin: 0 0 6px; font-weight: 700; }
+      .hero .meta { color: #c8c8c8; margin: 0; }
+      .hero a { color: #76b900; }
+      h3 { border-left: 4px solid #76b900; padding-left: 10px; font-weight: 700; }
+      .fig { border-radius: 2px; border-top: 3px solid #76b900; }
+      .seg, .transport button, .caption { border-radius: 2px; }
+      table.cmp th { border-bottom: 2px solid #000; }
     </style>
   </head>
 
@@ -95,8 +111,11 @@
       <h2 style="margin-top:8px">Projects</h2>
 
       <!-- ===================== GPU-NATIVE HDF5 I/O PIPELINE ===================== -->
-      <h1 id="gpu-io">GPU-Native I/O Pipeline for HDF5</h1>
-      <p class="meta">NVIDIA, Ph.D. software engineering internship, 2025 &middot; with <a href="https://scholar.google.com/citations?user=pehCCYcAAAAJ&hl=en">Quincey Koziol</a></p>
+      <div class="hero">
+        <p class="kicker">NVIDIA internship &middot; 2025</p>
+        <h1 id="gpu-io">GPU-Native I/O Pipeline for HDF5</h1>
+        <p class="meta">Ph.D. software engineering intern &middot; with <a href="https://scholar.google.com/citations?user=pehCCYcAAAAJ&hl=en">Quincey Koziol</a></p>
+      </div>
 
       <p class="lede">
         HDF5 was built for CPUs. When a GPU application reads a compressed, chunked dataset, the CPU reads the file,
@@ -107,7 +126,7 @@
       </p>
 
       <h3>1. Where the data goes: a read, step by step</h3>
-      <p>Select a pipeline, then play the steps. The orange path is the standard CPU-based HDF5 pipeline. The blue path is the GPU-native pipeline.</p>
+      <p>Select a pipeline, then play the steps. The <span style="color:#2563eb;font-weight:700">blue</span> path is the standard CPU-based HDF5 pipeline, with the data in host memory. The <span style="color:#4c7f00;font-weight:700">green</span> path is the GPU-native pipeline, with the data in GPU memory.</p>
 
       <div class="fig" id="nodefig">
         <div class="controls">
@@ -126,8 +145,8 @@
           <title id="nodeTitle">Data path for an HDF5 read on a CPU-GPU node</title>
           <desc id="nodeDesc">Storage, a CPU with host memory, and a GPU with GPU memory, connected by an on-node interconnect. Animated chunks show where data moves and where filters run in each pipeline.</desc>
           <defs>
-            <marker id="ahC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker>
-            <marker id="ahG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1772d0"/></marker>
+            <marker id="ahC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+            <marker id="ahG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#76b900"/></marker>
           </defs>
 
           <!-- interconnect -->
@@ -146,7 +165,7 @@
           <text class="lbl-b" x="370" y="58" text-anchor="middle">CPU</text>
           <rect id="hostMem" class="mem" x="250" y="86" width="240" height="128" rx="4"/>
           <text id="hostMemLbl" class="lbl-s" x="0" y="0" text-anchor="middle" transform="translate(478,150) rotate(90)">host memory</text>
-          <text id="hostNote" class="tag" x="370" y="155" text-anchor="middle" fill="#1772d0" opacity="0">no data copies here</text>
+          <text id="hostNote" class="tag" x="370" y="155" text-anchor="middle" fill="#4c7f00" opacity="0">no data copies here</text>
 
           <!-- gpu -->
           <rect class="node" x="550" y="190" width="230" height="222" rx="18"/>
@@ -155,7 +174,7 @@
           <rect class="mem" x="566" y="256" width="198" height="140" rx="4"/>
           <text class="lbl-s" x="758" y="390" text-anchor="end">GPU memory</text>
           <text id="gpuTag" class="tag" x="665" y="186" text-anchor="middle" fill="#5f6670" opacity="0">waiting</text>
-          <text id="cpuTag" class="tag" x="370" y="14" text-anchor="middle" fill="#c2410c" opacity="0">busy</text>
+          <text id="cpuTag" class="tag" x="370" y="14" text-anchor="middle" fill="#2563eb" opacity="0">busy</text>
 
           <!-- control messages -->
           <path id="ctrlReq" class="ctrl" d="M615,224 C540,224 520,54 424,54"/>
@@ -190,80 +209,128 @@
 
       <h3>2. Inside the library: the GPU-aware I/O pipeline</h3>
       <p>
-        The HDF5 library selects the pipeline from the dataset layout and from the location of the application buffer.
-        Components marked <strong>++</strong> are memory-location aware: they work on host memory and on GPU memory.
-        Datatype conversion moves out of the gather/scatter loop and becomes one more stage of the I/O pipeline.
-        Select a box to read what it does.
+        This figure follows one <code>H5Dwrite</code> through the HDF5 library. Select the library version and the dataset layout, then play the steps.
+        The moving marker and the current box show where the buffer is: <span style="color:#2563eb;font-weight:700">blue</span> is host memory and <span style="color:#4c7f00;font-weight:700">green</span> is GPU memory.
+        In the GPU-aware version, the components marked <strong>++</strong> work on host memory and on GPU memory, and datatype conversion moves out of the gather/scatter loop into the I/O pipeline.
+        You can also select a box to go to that stage.
       </p>
 
-      <div class="fig">
-        <svg id="flow" viewBox="0 0 800 500" role="group" aria-label="GPU-aware serial I/O pipeline in the HDF5 library">
+      <div class="fig" id="flowfig">
+        <div class="controls">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <div class="seg" role="group" aria-label="Library version" id="seg2mode">
+              <button type="button" data-mode="cpu" aria-pressed="true">Standard HDF5</button>
+              <button type="button" data-mode="gpu" aria-pressed="false">GPU-aware HDF5</button>
+            </div>
+            <div class="seg seg-lay" role="group" aria-label="Dataset layout" id="seg2lay">
+              <button type="button" data-lay="chunked" aria-pressed="true">Chunked</button>
+              <button type="button" data-lay="contig" aria-pressed="false">Contiguous</button>
+            </div>
+          </div>
+          <div class="transport">
+            <button type="button" id="prev2" aria-label="Previous step">&#9664;</button>
+            <button type="button" id="play2" aria-label="Play">Play</button>
+            <button type="button" id="next2" aria-label="Next step">&#9654;</button>
+          </div>
+        </div>
+
+        <svg id="flow" viewBox="0 0 800 520" role="group" aria-label="HDF5 write pipeline inside the library">
           <defs>
             <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59626d"/></marker>
           </defs>
 
-          <rect class="fframe" x="20" y="86" width="760" height="404" rx="10"/>
-          <text class="lbl-s" x="34" y="104">HDF5 library</text>
-          <rect class="fframe" x="40" y="168" width="720" height="122" rx="8"/>
-          <text class="lbl-s" x="400" y="186" text-anchor="middle">gather + scatter loop</text>
-          <rect class="fframe" x="296" y="322" width="420" height="152" rx="8" style="stroke:#1772d0"/>
-          <text class="lbl-s" x="506" y="340" text-anchor="middle" style="fill:#1772d0">GPU-aware I/O pipeline</text>
+          <!-- ===== standard (CPU-based) serial pipeline ===== -->
+          <g id="fl-cpu">
+            <rect class="fframe" x="20" y="86" width="760" height="424" rx="10"/>
+            <text class="lbl-s" x="34" y="104">HDF5 library</text>
+            <rect class="fframe" x="40" y="160" width="720" height="196" rx="8"/>
+            <text class="lbl-s" x="740" y="176" text-anchor="end">gather + scatter loop</text>
+            <rect class="fframe" x="284" y="180" width="232" height="164" rx="8"/>
+            <text class="lbl-s" x="400" y="196" text-anchor="middle">type conversion</text>
+            <rect class="fframe" x="292" y="384" width="306" height="118" rx="8"/>
+            <text class="lbl-s" x="445" y="400" text-anchor="middle">I/O pipeline (filters)</text>
 
-          <!-- arrows -->
-          <path class="farrow" d="M400,48 V78" marker-end="url(#ah)"/>
-          <text class="lbl-s" x="410" y="70">H5Dwrite / H5Dread</text>
-          <path class="farrow" d="M160,96 H640"/>
-          <path class="farrow" d="M400,78 V96"/>
-          <path class="farrow" d="M160,96 V108" marker-end="url(#ah)"/>
-          <path class="farrow" d="M640,96 V108" marker-end="url(#ah)"/>
-          <path class="farrow" d="M160,146 V218" marker-end="url(#ah)"/>
-          <path class="farrow" d="M160,260 V306" marker-end="url(#ah)"/>
-          <path class="farrow" d="M160,344 V362" marker-end="url(#ah)"/>
-          <path class="farrow" d="M160,400 V418" marker-end="url(#ah)"/>
-          <path class="farrow" d="M262,381 L318,372" marker-end="url(#ah)"/>
-          <path class="farrow" d="M318,444 L262,437" marker-end="url(#ah)"/>
-          <path class="farrow" d="M640,232 V242" marker-end="url(#ah)"/>
-          <path class="farrow" d="M560,232 C560,290 590,300 600,354" marker-end="url(#ah)"/>
-          <path class="farrow" d="M690,354 C700,320 715,300 700,282" marker-end="url(#ah)"/>
-          <path d="M318,433 C292,433 292,380 318,380" fill="none" stroke="#1772d0" stroke-width="3" marker-end="url(#ah)"/>
+            <path class="farrow" d="M400,48 V78" marker-end="url(#ah)"/>
+            <text class="lbl-s" x="410" y="70">H5Dwrite</text>
+            <path class="farrow" d="M400,78 V96 M160,96 H640"/>
+            <path class="farrow" d="M160,96 V108" marker-end="url(#ah)"/>
+            <path class="farrow" d="M640,96 V108" marker-end="url(#ah)"/>
+            <path class="farrow" d="M160,146 V184" marker-end="url(#ah)"/>
+            <path class="farrow" d="M640,146 V184" marker-end="url(#ah)"/>
+            <path class="farrow" d="M260,203 L296,215" marker-end="url(#ah)"/>
+            <path class="farrow" d="M540,203 L504,215" marker-end="url(#ah)"/>
+            <path class="farrow" d="M160,220 V308" marker-end="url(#ah)"/>
+            <path class="farrow" d="M640,220 V308" marker-end="url(#ah)"/>
+            <path class="farrow" d="M400,234 V248" marker-end="url(#ah)"/>
+            <path class="farrow" d="M400,280 V294" marker-end="url(#ah)"/>
+            <path d="M502,311 C532,311 532,265 504,265" fill="none" stroke="#7d8793" stroke-width="3" marker-end="url(#ah)"/>
+            <path class="farrow" d="M298,318 L262,326" marker-end="url(#ah)"/>
+            <path class="farrow" d="M502,318 L538,326" marker-end="url(#ah)"/>
+            <path class="farrow" d="M160,344 V374" marker-end="url(#ah)"/>
+            <path class="farrow" d="M160,408 V420" marker-end="url(#ah)"/>
+            <path class="farrow" d="M160,454 V466" marker-end="url(#ah)"/>
+            <path class="farrow" d="M262,438 L308,426" marker-end="url(#ah)"/>
+            <path class="farrow" d="M308,476 L262,482" marker-end="url(#ah)"/>
+            <path d="M310,472 C290,472 290,424 308,424" fill="none" stroke="#7d8793" stroke-width="3" marker-end="url(#ah)"/>
+            <g class="fboxes"></g>
+          </g>
 
-          <!-- boxes: data-k keys into INFO -->
-          <g class="fbox" data-k="app" role="button" tabindex="0"><rect x="330" y="12" width="140" height="36" rx="4"/><text class="lbl" x="400" y="35" text-anchor="middle">Application</text></g>
-          <g class="fbox" data-k="chunked" role="button" tabindex="0"><rect x="60" y="110" width="200" height="36" rx="4"/><text class="lbl" x="160" y="133" text-anchor="middle">Chunked</text></g>
-          <g class="fbox" data-k="contig" role="button" tabindex="0"><rect x="540" y="110" width="200" height="36" rx="4"/><text class="lbl" x="640" y="133" text-anchor="middle">Contiguous</text></g>
-          <g class="fbox pp" data-k="cache" role="button" tabindex="0"><rect x="60" y="220" width="200" height="40" rx="4"/><text class="lbl" x="160" y="245" text-anchor="middle">Add to chunk cache++</text><circle class="mine" cx="250" cy="230" r="5"/></g>
-          <g class="fbox" data-k="cpipe" role="button" tabindex="0"><rect x="540" y="196" width="200" height="36" rx="4"/><text class="lbl" x="640" y="219" text-anchor="middle">[I/O pipeline]</text></g>
-          <g class="fbox" data-k="cwrite" role="button" tabindex="0"><rect x="540" y="244" width="200" height="36" rx="4"/><text class="lbl" x="640" y="267" text-anchor="middle">Write to file</text><circle class="mine" cx="730" cy="254" r="5"/></g>
-          <g class="fbox" data-k="evict" role="button" tabindex="0"><rect x="60" y="308" width="200" height="36" rx="4"/><text class="lbl" x="160" y="331" text-anchor="middle">Evict from cache</text></g>
-          <g class="fbox" data-k="pipe" role="button" tabindex="0"><rect x="60" y="364" width="200" height="36" rx="4"/><text class="lbl" x="160" y="387" text-anchor="middle">[I/O pipeline]</text></g>
-          <g class="fbox" data-k="write" role="button" tabindex="0"><rect x="60" y="420" width="200" height="36" rx="4"/><text class="lbl" x="160" y="443" text-anchor="middle">Write to file</text><circle class="mine" cx="250" cy="430" r="5"/></g>
-          <g class="fbox pp" data-k="alloc" role="button" tabindex="0"><rect x="320" y="356" width="376" height="36" rx="4"/><text class="lbl" x="508" y="379" text-anchor="middle">[Allocate buffer++]</text></g>
-          <g class="fbox pp" data-k="xform" role="button" tabindex="0"><rect x="320" y="416" width="376" height="36" rx="4"/><text class="lbl" x="508" y="439" text-anchor="middle">Transform / Convert / Transfer</text><circle class="mine" cx="686" cy="426" r="5"/></g>
+          <!-- ===== GPU-aware serial pipeline ===== -->
+          <g id="fl-gpu" style="display:none">
+            <rect class="fframe" x="20" y="86" width="760" height="404" rx="10"/>
+            <text class="lbl-s" x="34" y="104">HDF5 library</text>
+            <rect class="fframe" x="40" y="168" width="720" height="122" rx="8"/>
+            <text class="lbl-s" x="400" y="186" text-anchor="middle">gather + scatter loop</text>
+            <rect class="fframe" x="296" y="322" width="420" height="152" rx="8" style="stroke:#76b900"/>
+            <text class="lbl-s" x="506" y="340" text-anchor="middle" style="fill:#4c7f00">GPU-aware I/O pipeline</text>
+
+            <path class="farrow" d="M400,48 V78" marker-end="url(#ah)"/>
+            <text class="lbl-s" x="410" y="70">H5Dwrite</text>
+            <path class="farrow" d="M400,78 V96 M160,96 H640"/>
+            <path class="farrow" d="M160,96 V108" marker-end="url(#ah)"/>
+            <path class="farrow" d="M640,96 V108" marker-end="url(#ah)"/>
+            <path class="farrow" d="M160,146 V218" marker-end="url(#ah)"/>
+            <path class="farrow" d="M160,260 V306" marker-end="url(#ah)"/>
+            <path class="farrow" d="M160,344 V362" marker-end="url(#ah)"/>
+            <path class="farrow" d="M160,400 V418" marker-end="url(#ah)"/>
+            <path class="farrow" d="M262,381 L318,372" marker-end="url(#ah)"/>
+            <path class="farrow" d="M318,444 L262,437" marker-end="url(#ah)"/>
+            <path class="farrow" d="M640,146 V194" marker-end="url(#ah)"/>
+            <path class="farrow" d="M640,232 V242" marker-end="url(#ah)"/>
+            <path class="farrow" d="M560,232 C560,290 590,300 600,354" marker-end="url(#ah)"/>
+            <path class="farrow" d="M690,354 C700,320 715,300 700,282" marker-end="url(#ah)"/>
+            <path d="M318,433 C292,433 292,380 318,380" fill="none" stroke="#76b900" stroke-width="3" marker-end="url(#ah)"/>
+            <g class="fboxes"></g>
+          </g>
+
+          <g id="tok" pointer-events="none">
+            <circle r="13" fill="#fff" opacity="0.85"/>
+            <circle id="tokDot" r="9" fill="#76b900" stroke="#fff" stroke-width="2"/>
+          </g>
         </svg>
+
+        <div class="caption" id="caption2" aria-live="polite">
+          <div class="k" id="cap2K"></div>
+          <div class="t" id="cap2T"></div>
+          <p class="d" id="cap2D"></p>
+          <p class="d loc" id="cap2L"></p>
+        </div>
+        <div class="dots" id="dots2"></div>
         <div class="legend">
+          <span><i class="tk" style="background:#2563eb"></i> buffer in host memory (marker and current box)</span>
+          <span><i class="tk" style="background:#76b900"></i> buffer in GPU memory</span>
           <span><i class="sw"></i> memory-location aware (++) component</span>
-          <span><i class="dot"></i> part I worked on</span>
         </div>
-        <div class="info" id="info" aria-live="polite">
-          <p class="t" id="infoT">Select a box</p>
-          <p id="infoD">Each box is one stage of a write. A read goes through the same stages in the opposite order.</p>
-        </div>
+        <p class="figcap">The figure is a simplified model of the write path from the talk. Brackets mark stages that run only when necessary, for example type conversion only when the memory type and the file type differ. A read goes through the same stages in the opposite order.</p>
       </div>
 
       <h3>3. What I built</h3>
+      <p>I worked on all the GPU-aware parts of the pipeline in the figures above:</p>
       <ul>
-        <li>An on-device compression and filter pipeline on NVIDIA's <a href="https://developer.nvidia.com/nvcomp">nvCOMP</a> library, with custom CUDA kernels that run across thousands of threads.</li>
-        <li>A device-side chunk cache, so that chunks stay in GPU memory and the pipeline operates on resident data through a high-level abstraction.</li>
-        <li><a href="https://docs.nvidia.com/gpudirect-storage/">GPUDirect Storage</a> integration, to stream chunks zero-copy between GPU memory and storage.</li>
-      </ul>
-
-      <h3>4. Changes to the HDF5 library</h3>
-      <ul>
-        <li><strong>Virtual File Driver interface:</strong> flags that tell where a driver's source and destination buffers can be (host or accelerator).</li>
-        <li><strong>Pluggable memory allocation interface:</strong> buffers can be allocated on the host or on the accelerator.</li>
-        <li><strong>Chunk cache:</strong> untransformed chunks can be cached in host memory, accelerator memory, and possibly other memory.</li>
-        <li><strong>I/O filter interface:</strong> buffer-location flags, &ldquo;transfer&rdquo; filters that move data between host and accelerator, a filter wrapper for datatype conversion, and a wrapper so that existing filters work transparently.</li>
-        <li><strong>Datatype conversions:</strong> buffer-location flags, and a wrapper so that existing user conversion routines work transparently.</li>
+        <li><strong>Buffer detection and pipeline composition:</strong> HDF5 detects whether the application buffer is in host memory or GPU memory, and composes the I/O pipeline from components that understand both. Applications do not change.</li>
+        <li><strong>Memory allocation and chunk cache:</strong> a pluggable memory allocation interface that puts buffers on the host or on the GPU, and a device-side chunk cache that keeps untransformed chunks resident in GPU memory.</li>
+        <li><strong>I/O filters and datatype conversion:</strong> an on-device compression and filter pipeline on NVIDIA's <a href="https://developer.nvidia.com/nvcomp">nvCOMP</a> library, with custom CUDA kernels that run across thousands of threads; &ldquo;transfer&rdquo; filters that move data between host and GPU; datatype conversion wrapped as a filter; and wrappers so that existing filters and user conversion routines work transparently.</li>
+        <li><strong>Virtual File Driver and GPUDirect Storage:</strong> flags in the VFD interface that tell where a driver's buffers can be, and <a href="https://docs.nvidia.com/gpudirect-storage/">GPUDirect Storage</a> integration that streams chunks zero-copy between GPU memory and storage.</li>
       </ul>
 
       <p class="note">
@@ -369,8 +436,8 @@
       function render() {
         var m = st.mode, k = st.step, p = st.p;
         function P(n) { return n < k ? 1 : (n === k ? p : 0); }
-        var col = m === "cpu" ? "#c2410c" : "#1772d0";
-        var colSoft = m === "cpu" ? "#fbe3d6" : "#dbe9f8";
+        var col = m === "cpu" ? "#2563eb" : "#76b900";
+        var colSoft = m === "cpu" ? "#dbe7fd" : "#eef7dc";
         var mk = m === "cpu" ? "ahC" : "ahG";
 
         drawCtrl(ctrlReq, Lreq, P(0), col, mk);
@@ -391,7 +458,7 @@
         if (m === "cpu") {
           if (k >= 1 && k <= 4) { cpuChip.setAttribute("class", "chip hot-cpu"); cpuTag.textContent = k === 3 ? "busy: filters" : "busy"; cpuTag.setAttribute("opacity", 1); }
           if (k >= 1 && k <= 4) { gpuTag.textContent = "waiting"; gpuTag.setAttribute("fill", "#5f6670"); gpuTag.setAttribute("opacity", 1); }
-          if (k === 5) { gpuChip.setAttribute("class", "chip hot-gpu"); gpuTag.textContent = "computing"; gpuTag.setAttribute("fill", "#1772d0"); gpuTag.setAttribute("opacity", 1); }
+          if (k === 5) { gpuChip.setAttribute("class", "chip hot-gpu"); gpuTag.textContent = "computing"; gpuTag.setAttribute("fill", "#4c7f00"); gpuTag.setAttribute("opacity", 1); }
           var mv = P(2), fl = P(3), cp = P(4);
           for (i = 0; i < 4; i++) {
             t = ease(stag(mv, i));
@@ -404,7 +471,7 @@
         } else {
           if (k === 1) { cpuChip.setAttribute("class", "chip hot-cpu"); cpuTag.textContent = "issues requests"; cpuTag.setAttribute("opacity", 1); }
           if (k >= 2) { hostMem.style.opacity = 0.45; hostNote.setAttribute("opacity", 1); }
-          if (k >= 3) { gpuChip.setAttribute("class", "chip hot-gpu"); gpuTag.textContent = k === 3 ? "busy: nvCOMP kernels" : "computing"; gpuTag.setAttribute("fill", "#1772d0"); gpuTag.setAttribute("opacity", 1); }
+          if (k >= 3) { gpuChip.setAttribute("class", "chip hot-gpu"); gpuTag.textContent = k === 3 ? "busy: nvCOMP kernels" : "computing"; gpuTag.setAttribute("fill", "#4c7f00"); gpuTag.setAttribute("opacity", 1); }
           var mv2 = P(2), fl2 = P(3);
           for (i = 0; i < 4; i++) {
             t = ease(stag(mv2, i));
@@ -481,11 +548,11 @@
         if (st.step > 0) { st.step--; st.p = 1; } else { st.p = 1; }
         render();
       });
-      Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function (b) {
+      Array.prototype.forEach.call(document.querySelectorAll("#nodefig .seg button"), function (b) {
         b.addEventListener("click", function () {
           stop();
           st.mode = b.getAttribute("data-mode"); st.step = 0; st.p = reduce ? 1 : 0;
-          Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function (o) {
+          Array.prototype.forEach.call(document.querySelectorAll("#nodefig .seg button"), function (o) {
             o.setAttribute("aria-pressed", o === b ? "true" : "false");
           });
           buildDots(); render();
@@ -495,34 +562,256 @@
 
       buildDots(); render();
 
-      /* ---------- library flow figure ---------- */
-      var INFO = {
-        app: ["Application", "No code change. The application gives H5Dwrite or H5Dread a buffer pointer, and that pointer can be in host memory or in GPU memory. The library detects which, and composes the pipeline from components that understand both."],
-        chunked: ["Chunked layout", "The dataset is stored as chunks. Each chunk goes through the chunk cache and the I/O filter pipeline, for example compression."],
-        contig: ["Contiguous layout", "The dataset is stored as one block. The data skips the chunk cache and goes through the I/O pipeline, which now includes datatype conversion, before the write."],
-        cache: ["Add to chunk cache++", "The chunk cache can keep untransformed chunks in host memory, in GPU memory, and possibly in other memory. My part: the device-side chunk cache."],
-        evict: ["Evict from cache", "When a chunk leaves the cache, it goes through the I/O pipeline and then to the file."],
-        pipe: ["[I/O pipeline]", "The per-chunk pipeline. For a GPU buffer, it calls the GPU-aware stages below."],
-        cpipe: ["[I/O pipeline]", "For contiguous data, datatype conversion and any transfer between host and GPU happen here, in the same GPU-aware stages."],
-        alloc: ["Allocate buffer++", "A pluggable memory allocation interface. Each stage gets its buffer on the host or on the accelerator, where the next operation needs it."],
-        xform: ["Transform / Convert / Transfer", "Filters run as GPU kernels. Datatype conversion is wrapped as a filter, “transfer” filters move data between host and accelerator, and wrappers keep existing CPU filters working. My part: the nvCOMP-based compression and filter stage, with custom CUDA kernels."],
-        write: ["Write to file", "The Virtual File Driver states where its source and destination buffers can be. My part: GPUDirect Storage integration, so that chunks move between GPU memory and storage without a copy through host memory."],
-        cwrite: ["Write to file", "The same GPUDirect Storage path as for chunked data."]
-      };
-      var boxes = document.querySelectorAll("#flow .fbox");
-      function choose(g) {
-        Array.prototype.forEach.call(boxes, function (o) { o.classList.remove("sel"); });
-        g.classList.add("sel");
-        var v = INFO[g.getAttribute("data-k")];
-        document.getElementById("infoT").textContent = v[0];
-        document.getElementById("infoD").textContent = v[1];
-      }
-      Array.prototype.forEach.call(boxes, function (g) {
-        g.addEventListener("click", function () { choose(g); });
-        g.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(g); }
+      /* ---------- library flow figure (interactive) ---------- */
+      (function () {
+        var BOX = {
+          cpu: {
+            app: [330, 12, 140, 36, "Application"],
+            chunked: [60, 110, 200, 36, "Chunked"],
+            contig: [540, 110, 200, 36, "Contiguous"],
+            tcC: [60, 186, 200, 34, "[Type convert]"],
+            tcK: [540, 186, 200, 34, "[Type convert]"],
+            allocT: [298, 204, 204, 30, "[Allocate buffer]"],
+            conv: [298, 250, 204, 30, "Convert"],
+            partial: [298, 296, 204, 30, "[Partial I/O]"],
+            cache: [60, 310, 200, 34, "Add to chunk cache"],
+            kwrite: [540, 310, 200, 34, "Write to file"],
+            evict: [60, 376, 200, 32, "Evict from cache"],
+            pipe: [60, 422, 200, 32, "[I/O pipeline]"],
+            write: [60, 468, 200, 32, "Write to file"],
+            alloc: [310, 408, 270, 32, "[Allocate buffer]"],
+            xform: [310, 456, 270, 32, "Transform (filters)"]
+          },
+          gpu: {
+            app: [330, 12, 140, 36, "Application"],
+            chunked: [60, 110, 200, 36, "Chunked"],
+            contig: [540, 110, 200, 36, "Contiguous"],
+            cache: [60, 220, 200, 40, "Add to chunk cache++", "pp"],
+            cpipe: [540, 196, 200, 36, "[I/O pipeline]"],
+            cwrite: [540, 244, 200, 36, "Write to file"],
+            evict: [60, 308, 200, 36, "Evict from cache"],
+            pipe: [60, 364, 200, 36, "[I/O pipeline]"],
+            write: [60, 420, 200, 36, "Write to file"],
+            alloc: [320, 356, 376, 36, "[Allocate buffer++]", "pp"],
+            xform: [320, 416, 376, 36, "Transform / Convert / Transfer", "pp"]
+          }
+        };
+
+        var APP_CPU = ["Application calls H5Dwrite", "Standard HDF5 accepts only host pointers. A GPU application must first copy its data from GPU memory to a host buffer (cudaMemcpy) and give HDF5 that buffer.", "g2h"];
+        var APP_GPU = ["Application calls H5Dwrite with a GPU buffer", "No code change. HDF5 detects that the pointer is in GPU memory and builds the pipeline from components that understand GPU memory.", "gpu"];
+        var CHUNKED = ["Layout: chunked", "The dataset is stored as chunks. HDF5 loops over the chunks that the selection touches (the gather + scatter loop)."];
+        var CONTIG = ["Layout: contiguous", "The dataset is stored as one block in the file. There is no chunk cache and no filter pipeline."];
+
+        var ROUTE = {
+          cpu: {
+            chunked: [
+              { k: "app", c: APP_CPU },
+              { k: "chunked", v: [[400, 96], [160, 96]], c: CHUNKED.concat("host") },
+              { k: "tcC", c: ["Is type conversion necessary?", "If the memory datatype and the file datatype differ (for example, byte order or precision), the data goes through type conversion first.", "host"] },
+              { k: "allocT", v: [[272, 203], [272, 219]], c: ["Allocate a conversion buffer", "HDF5 allocates a temporary conversion buffer in host memory.", "host"] },
+              { k: "conv", c: ["Convert", "CPU code converts each element to the file datatype.", "host"] },
+              { k: "partial", c: ["Partial I/O", "If the conversion buffer is smaller than the selection, HDF5 converts and moves the data one piece at a time, and repeats the loop.", "host"] },
+              { k: "cache", v: [[272, 311], [272, 327]], c: ["Add to chunk cache", "Converted, unfiltered chunks are kept in the chunk cache in host memory.", "host"] },
+              { k: "evict", c: ["Evict from cache", "When the cache is full or the dataset closes, chunks leave the cache.", "host"] },
+              { k: "pipe", c: ["I/O filter pipeline", "Each evicted chunk goes through the filter pipeline.", "host"] },
+              { k: "alloc", v: [[285, 438], [285, 424]], c: ["Allocate a filter buffer", "Each filter gets a new buffer in host memory for its output.", "host"] },
+              { k: "xform", c: ["Transform", "Filters, for example compression, run on the CPU, one after the other.", "host"] },
+              { k: "write", v: [[285, 472], [285, 484]], c: ["Write to file", "The virtual file driver writes the filtered chunk with POSIX calls from host memory.", "host"] }
+            ],
+            contig: [
+              { k: "app", c: APP_CPU },
+              { k: "contig", v: [[400, 96], [640, 96]], c: CONTIG.concat("host") },
+              { k: "tcK", c: ["Is type conversion necessary?", "If the memory datatype and the file datatype differ, the data goes through type conversion first.", "host"] },
+              { k: "allocT", v: [[528, 203], [528, 219]], c: ["Allocate a conversion buffer", "HDF5 allocates a temporary conversion buffer in host memory.", "host"] },
+              { k: "conv", c: ["Convert", "CPU code converts each element to the file datatype.", "host"] },
+              { k: "partial", c: ["Partial I/O", "If the conversion buffer is smaller than the selection, HDF5 converts and writes the data one piece at a time.", "host"] },
+              { k: "kwrite", v: [[528, 311], [528, 327]], c: ["Write to file", "The virtual file driver writes the converted data with POSIX calls from host memory.", "host"] }
+            ]
+          },
+          gpu: {
+            chunked: [
+              { k: "app", c: APP_GPU },
+              { k: "chunked", v: [[400, 96], [160, 96]], c: CHUNKED.concat("gpu") },
+              { k: "cache", c: ["Add to chunk cache++", "The chunk goes into a chunk cache in GPU memory, still untransformed. Type conversion is no longer done here: it moved into the I/O pipeline.", "gpu"] },
+              { k: "evict", c: ["Evict from cache", "When the cache is full or the dataset closes, chunks leave the cache. They stay in GPU memory.", "gpu"] },
+              { k: "pipe", c: ["I/O pipeline", "The evicted chunk enters the GPU-aware I/O pipeline.", "gpu"] },
+              { k: "alloc", v: [[290, 382], [290, 374]], c: ["Allocate buffer++", "The pluggable memory allocator puts the output buffer of each stage in GPU memory.", "gpu"] },
+              { k: "xform", c: ["Transform / Convert / Transfer", "Datatype conversion and compression run as CUDA kernels (nvCOMP). A “transfer” filter moves data to the host only if a stage exists only for the CPU.", "gpu"] },
+              { k: "write", v: [[290, 434], [290, 438]], c: ["Write to file with GPUDirect Storage", "The virtual file driver writes the compressed chunk from GPU memory to storage, with no copy through host memory.", "gpu"] }
+            ],
+            contig: [
+              { k: "app", c: APP_GPU },
+              { k: "contig", v: [[400, 96], [640, 96]], c: CONTIG.concat("gpu") },
+              { k: "cpipe", c: ["I/O pipeline", "Contiguous data skips the chunk cache and goes straight into the GPU-aware I/O pipeline.", "gpu"] },
+              { k: "alloc", v: [[528, 214], [528, 374]], c: ["Allocate buffer++", "The pluggable memory allocator puts the conversion buffer in GPU memory.", "gpu"] },
+              { k: "xform", c: ["Convert / Transfer", "Datatype conversion runs as a CUDA kernel. Contiguous datasets have no compression filters.", "gpu"] },
+              { k: "cwrite", v: [[720, 434], [720, 262]], c: ["Write to file with GPUDirect Storage", "The virtual file driver writes the data from GPU memory to storage, with no copy through host memory.", "gpu"] }
+            ]
+          }
+        };
+
+        var GPUC = [118, 185, 0], HOSTC = [37, 99, 235];
+        function mix(a, b, t) { return "rgb(" + [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * t); }).join(",") + ")"; }
+
+        /* build the boxes */
+        var EL = { cpu: {}, gpu: {} };
+        ["cpu", "gpu"].forEach(function (m) {
+          var host = document.querySelector("#fl-" + m + " .fboxes");
+          Object.keys(BOX[m]).forEach(function (k) {
+            var b = BOX[m][k], flags = b[5] || "";
+            var g = document.createElementNS(NS, "g");
+            g.setAttribute("data-k", k); g.setAttribute("role", "button"); g.setAttribute("tabindex", "0");
+            g.setAttribute("aria-label", b[4]);
+            var r = document.createElementNS(NS, "rect");
+            r.setAttribute("x", b[0]); r.setAttribute("y", b[1]); r.setAttribute("width", b[2]); r.setAttribute("height", b[3]); r.setAttribute("rx", 4);
+            var t = document.createElementNS(NS, "text");
+            t.setAttribute("class", "lbl"); t.setAttribute("x", b[0] + b[2] / 2); t.setAttribute("y", b[1] + b[3] / 2 + 4.5); t.setAttribute("text-anchor", "middle");
+            t.textContent = b[4];
+            g.appendChild(r); g.appendChild(t);
+            g.addEventListener("click", function () { jump(k); });
+            g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jump(k); } });
+            host.appendChild(g);
+            EL[m][k] = g;
+          });
         });
-      });
+
+        var s2 = { mode: "cpu", lay: "chunked", step: 0, p: 1, playing: false };
+        function route() { return ROUTE[s2.mode][s2.lay]; }
+        function ctr(k) { var b = BOX[s2.mode][k]; return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+        function stepPts(i) {
+          var R = route();
+          if (i === 0) { return [ctr("app"), ctr("app")]; }
+          return [ctr(R[i - 1].k)].concat(R[i].v || [], [ctr(R[i].k)]);
+        }
+        function alongPts(pts, t) {
+          var seg = [], tot = 0, i;
+          for (i = 1; i < pts.length; i++) { var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); tot += d; }
+          if (tot === 0) { return pts[pts.length - 1]; }
+          var want = tot * t;
+          for (i = 0; i < seg.length; i++) {
+            if (want <= seg[i] || i === seg.length - 1) {
+              var u = seg[i] ? Math.min(1, want / seg[i]) : 1;
+              return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u];
+            }
+            want -= seg[i];
+          }
+          return pts[pts.length - 1];
+        }
+
+        function render2() {
+          var m = s2.mode, R = route(), k = s2.step, p = s2.p;
+          document.getElementById("fl-cpu").style.display = m === "cpu" ? "" : "none";
+          document.getElementById("fl-gpu").style.display = m === "gpu" ? "" : "none";
+          document.getElementById("flowfig").className = "fig" + (m === "gpu" ? " gpu-mode" : "");
+
+          var onRoute = {}, seen = {};
+          R.forEach(function (s, i) { onRoute[s.k] = true; if (i < k) { seen[s.k] = true; } });
+          var other = m === "cpu" ? "gpu" : "cpu";
+          Object.keys(EL[other]).forEach(function (key) { EL[other][key].setAttribute("class", "fbox"); });
+          Object.keys(EL[m]).forEach(function (key) {
+            var flags = BOX[m][key][5] || "";
+            var cls = "fbox" + (flags.indexOf("pp") >= 0 ? " pp" : "");
+            if (key === R[k].k) { cls += R[k].c[2] === "gpu" ? " cur g" : " cur h"; }
+            else if (!onRoute[key]) { cls += " off"; }
+            else if (seen[key]) { cls += " seen"; }
+            EL[m][key].setAttribute("class", cls);
+          });
+
+          var xy = alongPts(stepPts(k), ease(p));
+          var tok = document.getElementById("tok");
+          tok.setAttribute("transform", "translate(" + xy[0].toFixed(1) + "," + xy[1].toFixed(1) + ")");
+          tok.setAttribute("opacity", (k === 0 || p >= 1) ? 0 : (p < 0.85 ? 1 : (1 - p) / 0.15).toFixed(2));
+          var loc = R[k].c[2];
+          var col = loc === "gpu" ? mix(GPUC, GPUC, 0) : (loc === "host" ? mix(HOSTC, HOSTC, 0) : mix(GPUC, HOSTC, ease(p)));
+          document.getElementById("tokDot").setAttribute("fill", col);
+
+          var hostN = R.filter(function (s) { return s.c[2] === "host"; }).length;
+          document.getElementById("cap2K").textContent = (m === "cpu" ? "Standard HDF5" : "GPU-aware HDF5") + " · " + (s2.lay === "chunked" ? "chunked" : "contiguous") + " · step " + (k + 1) + " of " + R.length;
+          document.getElementById("cap2T").textContent = R[k].c[0];
+          document.getElementById("cap2D").textContent = R[k].c[1];
+          var locTxt = loc === "gpu" ? "Buffer: GPU memory" : (loc === "host" ? "Buffer: host memory" : "Buffer: GPU memory → host memory (copy by the application)");
+          document.getElementById("cap2L").textContent = locTxt + "  ·  On this path, the buffer is in host memory at " + hostN + " of " + R.length + " stages.";
+          document.getElementById("cap2L").style.color = loc === "gpu" ? "#4c7f00" : "#2563eb";
+          document.getElementById("caption2").className = "caption" + (m === "gpu" ? " gpu" : "");
+
+          var dots = document.getElementById("dots2");
+          if (dots.children.length !== R.length) {
+            dots.innerHTML = "";
+            R.forEach(function (s, idx) {
+              var b = document.createElement("button");
+              b.type = "button"; b.setAttribute("aria-label", "Step " + (idx + 1) + ": " + s.c[0]);
+              b.addEventListener("click", function () { stop2(); s2.step = idx; s2.p = 1; render2(); });
+              dots.appendChild(b);
+            });
+          }
+          for (var i = 0; i < dots.children.length; i++) { dots.children[i].className = i <= k ? "on" : ""; }
+          var atEnd = k === R.length - 1 && p >= 1;
+          var pb = document.getElementById("play2");
+          pb.textContent = s2.playing ? "Pause" : (atEnd ? "Replay" : "Play");
+          pb.setAttribute("aria-label", pb.textContent);
+        }
+
+        function jump(key) {
+          var R = route();
+          for (var i = 0; i < R.length; i++) {
+            if (R[i].k === key) { stop2(); s2.step = i; s2.p = 1; render2(); return; }
+          }
+          stop2(); render2();
+          document.getElementById("cap2T").textContent = "Not on this path";
+          document.getElementById("cap2D").textContent = "This stage is not used for a " + (s2.lay === "chunked" ? "chunked" : "contiguous") + " dataset. Select the other layout to see it.";
+          document.getElementById("cap2L").textContent = "";
+        }
+
+        var DUR2 = 1100, HOLD2 = 1300, last2 = 0, held2 = 0, raf2 = 0;
+        function frame2(ts) {
+          if (!s2.playing) { return; }
+          var dt = last2 ? ts - last2 : 16; last2 = ts;
+          if (s2.p < 1) { s2.p = Math.min(1, s2.p + dt / DUR2); held2 = 0; }
+          else {
+            held2 += dt;
+            if (held2 >= HOLD2) {
+              if (s2.step < route().length - 1) { s2.step++; s2.p = 0; held2 = 0; }
+              else { s2.playing = false; }
+            }
+          }
+          render2();
+          if (s2.playing) { raf2 = requestAnimationFrame(frame2); }
+        }
+        function play2() {
+          if (s2.step === route().length - 1 && s2.p >= 1) { s2.step = 0; s2.p = 1; }
+          s2.playing = true; last2 = 0; held2 = 0;
+          cancelAnimationFrame(raf2); raf2 = requestAnimationFrame(frame2); render2();
+        }
+        function stop2() { s2.playing = false; cancelAnimationFrame(raf2); }
+
+        document.getElementById("play2").addEventListener("click", function () {
+          if (reduce) { var n = route().length; s2.step = s2.step < n - 1 ? s2.step + 1 : 0; s2.p = 1; render2(); return; }
+          if (s2.playing) { stop2(); render2(); } else { play2(); }
+        });
+        document.getElementById("next2").addEventListener("click", function () {
+          stop2();
+          if (s2.p < 1) { s2.p = 1; } else if (s2.step < route().length - 1) { s2.step++; s2.p = 1; }
+          render2();
+        });
+        document.getElementById("prev2").addEventListener("click", function () {
+          stop2(); if (s2.step > 0) { s2.step--; } s2.p = 1; render2();
+        });
+        function bindSeg(id, attr, key) {
+          var btns = document.querySelectorAll("#" + id + " button");
+          Array.prototype.forEach.call(btns, function (b) {
+            b.addEventListener("click", function () {
+              stop2(); s2[key] = b.getAttribute(attr); s2.step = 0; s2.p = 1;
+              Array.prototype.forEach.call(btns, function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+              document.getElementById("dots2").innerHTML = "";
+              render2();
+              if (!reduce) { play2(); }
+            });
+          });
+        }
+        bindSeg("seg2mode", "data-mode", "mode");
+        bindSeg("seg2lay", "data-lay", "lay");
+        render2();
+      })();
     })();
     </script>
   </body>
