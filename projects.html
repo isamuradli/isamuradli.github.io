@@ -71,25 +71,89 @@
       table.cmp th.c { color: var(--cpu); }
       table.cmp th.g { color: var(--gpu-text); }
 
-      /* library flow figure */
+      /* library flow figure (lanes) */
+      .lane-h { fill: #f2f6fe; }
+      .lane-g { fill: #f5faeb; }
+      .lane-s { fill: #f2f2f2; }
+      .lane-lbl { font: 700 12.5px 'Lato', Verdana, sans-serif; }
+      .lane-sub { font: 11px 'Lato', Verdana, sans-serif; fill: var(--muted); }
+      .ptitle { font: 700 14px 'Lato', Verdana, sans-serif; fill: #000; }
       .fbox rect { fill: #fff; stroke: var(--line); stroke-width: 1.5; transition: fill .2s, stroke .2s; }
+      .fbox .bt { font: 700 12px 'Lato', Verdana, sans-serif; fill: var(--ink); }
+      .fbox .bs { font: 10.5px 'Lato', Verdana, sans-serif; fill: var(--muted); }
       .fbox.pp rect { stroke: var(--gpu); stroke-width: 2; }
+      .fbox.ctl rect { stroke: var(--cpu); stroke-dasharray: 4 3; fill: #fff; }
+      .fbox.ctl .bt { fill: #1d4ed8; }
+      .fbox.gds rect { fill: #111; stroke: #76b900; stroke-width: 2; }
+      .fbox.gds .bt { fill: #76b900; font-size: 11px; }
+      .fbox.gds .bs { fill: #c8c8c8; }
+      .fbox.gds:hover rect { fill: #222; }
+      .fbox.gds.cur.s rect, .fbox.gds.cur.g rect { fill: #000; stroke: #76b900; stroke-width: 3.5; filter: drop-shadow(0 0 4px rgba(118,185,0,.8)); }
       .fbox { cursor: pointer; transition: opacity .25s; }
       .fbox:hover rect { fill: #f3f5f7; }
       .fbox.seen rect { stroke: #7d8793; }
       .fbox.pp.seen rect { stroke: var(--gpu); }
-      .fbox.off { opacity: .35; }
+      .fbox.ctl.seen rect { stroke: var(--cpu); }
+      .fbox.off { opacity: .3; }
       .fbox.cur.h rect { fill: var(--cpu-soft); stroke: var(--cpu); stroke-width: 2.5; }
       .fbox.cur.g rect { fill: var(--gpu-soft); stroke: var(--gpu); stroke-width: 2.5; }
+      .fbox.cur.s rect { fill: #e5e7eb; stroke: #4b5563; stroke-width: 2.5; }
+      .fbox.cur.c rect { fill: var(--cpu-soft); stroke: var(--cpu); stroke-width: 2.5; stroke-dasharray: none; }
+      .farrow { stroke: #8a929c; stroke-width: 1.5; fill: none; }
+      .xfer { stroke: #8a929c; stroke-width: 2.5; fill: none; transition: stroke .2s, stroke-width .2s; }
+      .xfer.on { stroke: #111; stroke-width: 4; }
+      .xlbl { font: 700 11px 'Lato', Verdana, sans-serif; fill: #59626d; }
+      .xlbl.on { fill: #000; }
+      .ctlarrow { stroke: var(--cpu); stroke-width: 1.3; stroke-dasharray: 3 3; fill: none; opacity: .55; }
+      .ctlarrow.on { opacity: 1; stroke-width: 2; }
+      .byp { stroke: #8a929c; stroke-width: 1.3; stroke-dasharray: 5 4; fill: none; }
+      .note-s { font: italic 11px 'Lato', Verdana, sans-serif; fill: var(--muted); }
       .seg-lay button[aria-pressed="true"] { background: #1a1a1a; color: #fff; }
+      .cap2grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (max-width: 640px) { .cap2grid { grid-template-columns: 1fr; } }
       .caption .loc { font-size: 12.5px; margin-top: 4px; }
       .tk { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
-      .fframe { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 5 4; }
-      .farrow { stroke: #59626d; stroke-width: 1.6; fill: none; }
-      .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+      .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); margin-top: 8px; }
       .legend span { display: inline-flex; align-items: center; gap: 6px; }
       .sw { display: inline-block; width: 16px; height: 12px; border-radius: 2px; border: 2px solid var(--gpu); background: #fff; box-sizing: border-box; }
+      .sw2 { display: inline-block; width: 16px; height: 12px; border-radius: 2px; border: 2px dashed var(--cpu); background: #fff; box-sizing: border-box; }
+      .xl { display: inline-block; width: 18px; height: 4px; background: #111; }
       .note { font-size: 13px; color: var(--muted); }
+      .svgwrap { overflow-x: auto; }
+      /* figure 1: dark board */
+      #node { border-radius: 6px; }
+      #node .node { fill: url(#boardG); stroke: #2f3640; stroke-width: 1.5; }
+      #node .mem { fill: #0f1216; stroke: #2f3640; stroke-width: 1.2; }
+      #node .disk { fill: none; stroke: #2f3640; stroke-width: 1.5; }
+      #node .chip { fill: #20252d; stroke: #4a525e; stroke-width: 1.5; }
+      #node .chip.hot-cpu { fill: rgba(77,141,255,.22); stroke: #4d8dff; stroke-width: 2.5; filter: url(#glow); }
+      #node .chip.hot-gpu { fill: rgba(118,185,0,.22); stroke: #76b900; stroke-width: 2.5; filter: url(#glow); }
+      #node .pins line { stroke: #4a525e; stroke-width: 2; }
+      #node .bus { fill: #20252d; }
+      #node .lbl { fill: #d6dbe1; }
+      #node .lbl-b { fill: #fff; }
+      #node .lbl-s { fill: #8b949e; }
+      #node .boxcap { font: 700 10px 'Lato', Verdana, sans-serif; letter-spacing: .14em; fill: #6b7480; }
+      .busflow { fill: none; stroke-width: 4; stroke-dasharray: 7 9; opacity: 0; transition: opacity .25s; }
+      .busflow.on { opacity: 1; animation: busmove .6s linear infinite; }
+      @keyframes busmove { to { stroke-dashoffset: -16; } }
+      @media (prefers-reduced-motion: reduce) { .busflow.on { animation: none; } }
+      .stepper { display: flex; gap: 4px; margin-top: 10px; }
+      .stepper button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; padding: 6px 2px 2px; cursor: pointer; border-top: 3px solid #d5dae0; font: 12px 'Lato', Verdana, sans-serif; color: var(--muted); }
+      .stepper .n { width: 20px; height: 20px; line-height: 20px; border-radius: 50%; background: #e6e9ed; color: #444; font-weight: 700; font-size: 11px; }
+      .stepper .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+      .stepper button.on { border-top-color: var(--cpu); color: var(--ink); }
+      .stepper button.on .n { background: var(--cpu); color: #fff; }
+      .gpu-mode .stepper button.on { border-top-color: var(--gpu); }
+      .gpu-mode .stepper button.on .n { background: var(--gpu); color: #000; }
+      .stepper button.cur .s { font-weight: 700; }
+      .stepper button:hover .n { filter: brightness(.95); }
+      .pk { display: inline-block; border: 1.5px solid #59626d; background: #fff; border-radius: 2px; }
+      .pk.s { width: 8px; height: 8px; background: #59626d; }
+      .pk.l { width: 14px; height: 14px; background: #e6e9ed; }
+      .ln { display: inline-block; width: 18px; border-top: 2px solid #59626d; }
+      .ln.fl { border-top: 4px dashed #59626d; }
+      #flow { min-width: 660px; }
       /* NVIDIA-like styling: black, white, green accents */
       a { color: #4c7f00; }
       a:hover, a:focus { color: #76b900; }
@@ -114,7 +178,7 @@
       <div class="hero">
         <p class="kicker">NVIDIA internship &middot; 2025</p>
         <h1 id="gpu-io">GPU-Native I/O Pipeline for HDF5</h1>
-        <p class="meta">Ph.D. software engineering intern &middot; with <a href="https://scholar.google.com/citations?user=pehCCYcAAAAJ&hl=en">Quincey Koziol</a></p>
+        <p class="meta">Ph.D. Software Engineering Intern &middot; with <a href="https://scholar.google.com/citations?user=pehCCYcAAAAJ&hl=en">Quincey Koziol</a></p>
       </div>
 
       <p class="lede">
@@ -145,36 +209,50 @@
           <title id="nodeTitle">Data path for an HDF5 read on a CPU-GPU node</title>
           <desc id="nodeDesc">Storage, a CPU with host memory, and a GPU with GPU memory, connected by an on-node interconnect. Animated chunks show where data moves and where filters run in each pipeline.</desc>
           <defs>
-            <marker id="ahC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+            <marker id="ahC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4d8dff"/></marker>
             <marker id="ahG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#76b900"/></marker>
+            <pattern id="dotgrid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#232a33"/></pattern>
+            <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <linearGradient id="boardG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1f26"/><stop offset="1" stop-color="#14171c"/></linearGradient>
           </defs>
+          <rect x="0" y="0" width="800" height="430" rx="6" fill="#0d0f12"/>
+          <rect x="0" y="0" width="800" height="430" rx="6" fill="url(#dotgrid)"/>
 
           <!-- interconnect -->
           <rect class="bus" x="150" y="333" width="410" height="14" rx="3"/>
           <rect class="bus" x="363" y="228" width="14" height="112"/>
+          <path id="flowSH" class="busflow" d="M150,340 L370,340 L370,232"/>
+          <path id="flowHG" class="busflow" d="M370,232 L370,340 L556,340"/>
+          <path id="flowSG" class="busflow" d="M150,340 L556,340"/>
           <text class="lbl-s" x="260" y="370" text-anchor="middle">PCIe / NVLink interconnect</text>
 
           <!-- storage -->
           <path class="node" d="M40,290 v100 a55,14 0 0 0 110,0 v-100"/>
           <ellipse class="node" cx="95" cy="290" rx="55" ry="14"/>
-          <text class="lbl" x="95" y="420" text-anchor="middle">Storage</text>
+          <path class="disk" d="M40,322 a55,14 0 0 0 110,0 M40,356 a55,14 0 0 0 110,0"/>
+          <circle cx="132" cy="392" r="3" fill="#76b900" opacity=".8"/>
+          <text class="lbl" x="95" y="420" text-anchor="middle">Storage (NVMe)</text>
 
           <!-- host -->
           <rect class="node" x="230" y="20" width="280" height="210" rx="18"/>
+          <text class="boxcap" x="246" y="40">HOST</text>
+          <g class="pins" id="cpuPins"></g>
           <rect id="cpuChip" class="chip" x="320" y="34" width="100" height="38" rx="7"/>
           <text class="lbl-b" x="370" y="58" text-anchor="middle">CPU</text>
           <rect id="hostMem" class="mem" x="250" y="86" width="240" height="128" rx="4"/>
           <text id="hostMemLbl" class="lbl-s" x="0" y="0" text-anchor="middle" transform="translate(478,150) rotate(90)">host memory</text>
-          <text id="hostNote" class="tag" x="370" y="155" text-anchor="middle" fill="#4c7f00" opacity="0">no data copies here</text>
+          <text id="hostNote" class="tag" x="370" y="155" text-anchor="middle" fill="#76b900" opacity="0">no data copies here</text>
 
           <!-- gpu -->
           <rect class="node" x="550" y="190" width="230" height="222" rx="18"/>
+          <text class="boxcap" x="566" y="407">GPU BOARD</text>
+          <g class="pins" id="gpuPins"></g>
           <rect id="gpuChip" class="chip" x="615" y="204" width="100" height="38" rx="7"/>
           <text class="lbl-b" x="665" y="228" text-anchor="middle">GPU</text>
           <rect class="mem" x="566" y="256" width="198" height="140" rx="4"/>
-          <text class="lbl-s" x="758" y="390" text-anchor="end">GPU memory</text>
-          <text id="gpuTag" class="tag" x="665" y="186" text-anchor="middle" fill="#5f6670" opacity="0">waiting</text>
-          <text id="cpuTag" class="tag" x="370" y="14" text-anchor="middle" fill="#2563eb" opacity="0">busy</text>
+          <text class="lbl-s" x="758" y="390" text-anchor="end">GPU memory (HBM)</text>
+          <text id="gpuTag" class="tag" x="665" y="186" text-anchor="middle" fill="#8b949e" opacity="0">waiting</text>
+          <text id="cpuTag" class="tag" x="370" y="14" text-anchor="middle" fill="#4d8dff" opacity="0">busy</text>
 
           <!-- control messages -->
           <path id="ctrlReq" class="ctrl" d="M615,224 C540,224 520,54 424,54"/>
@@ -183,7 +261,7 @@
           <text id="ctrlReqLbl" class="lbl-s" x="560" y="120" text-anchor="middle" opacity="0">request</text>
 
           <g id="routes"></g>
-          <g id="packets"></g>
+          <g id="packets" filter="url(#glow)"></g>
         </svg>
 
         <div class="caption" id="caption" aria-live="polite">
@@ -191,8 +269,14 @@
           <div class="t" id="capT"></div>
           <p class="d" id="capD"></p>
         </div>
-        <div class="dots" id="dots"></div>
-        <p class="figcap">Small squares are compressed chunks. Large squares are the same chunks after decompression. The figure shows the order of operations only. It is not to scale and does not show measured performance. A write (<code>H5Dwrite</code>) goes through the same stages in the opposite direction.</p>
+        <div class="stepper" id="dots"></div>
+        <div class="legend">
+          <span><i class="pk s"></i> compressed chunk</span>
+          <span><i class="pk l"></i> decompressed chunk</span>
+          <span><i class="ln"></i> control request (no data)</span>
+          <span><i class="ln fl"></i> data on the interconnect</span>
+        </div>
+        <p class="figcap">The figure shows the order of operations only. It is not to scale and does not show measured performance. A write (<code>H5Dwrite</code>) goes through the same stages in the opposite direction.</p>
       </div>
 
       <table class="cmp">
@@ -209,18 +293,19 @@
 
       <h3>2. Inside the library: the GPU-aware I/O pipeline</h3>
       <p>
-        This figure follows one <code>H5Dwrite</code> through the HDF5 library. Select the library version and the dataset layout, then play the steps.
-        The moving marker and the current box show where the buffer is: <span style="color:#2563eb;font-weight:700">blue</span> is host memory and <span style="color:#4c7f00;font-weight:700">green</span> is GPU memory.
-        In the GPU-aware version, the components marked <strong>++</strong> work on host memory and on GPU memory, and datatype conversion moves out of the gather/scatter loop into the I/O pipeline.
-        You can also select a box to go to that stage.
+        This figure shows the standard pipeline (top) and the GPU-aware pipeline (bottom) at the same time, for a GPU application.
+        Each pipeline has three lanes: the <span style="color:#2563eb;font-weight:700">CPU and host memory</span>, the <span style="color:#4c7f00;font-weight:700">GPU and GPU memory</span>, and storage.
+        A black arrow is a transfer of data into or out of a memory.
+        In the GPU-aware pipeline, the HDF5 library code still runs on the CPU (dashed boxes): it detects the buffer location, keeps the chunk index, launches the CUDA kernels, and issues the GPUDirect Storage requests. The data itself stays in GPU memory.
+        Select write or read and the dataset layout, then play the steps. You can also select a box to go to that stage.
       </p>
 
       <div class="fig" id="flowfig">
         <div class="controls">
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <div class="seg" role="group" aria-label="Library version" id="seg2mode">
-              <button type="button" data-mode="cpu" aria-pressed="true">Standard HDF5</button>
-              <button type="button" data-mode="gpu" aria-pressed="false">GPU-aware HDF5</button>
+            <div class="seg seg-lay" role="group" aria-label="Operation" id="seg2dir">
+              <button type="button" data-dir="write" aria-pressed="true">Write</button>
+              <button type="button" data-dir="read" aria-pressed="false">Read</button>
             </div>
             <div class="seg seg-lay" role="group" aria-label="Dataset layout" id="seg2lay">
               <button type="button" data-lay="chunked" aria-pressed="true">Chunked</button>
@@ -234,94 +319,38 @@
           </div>
         </div>
 
-        <svg id="flow" viewBox="0 0 800 520" role="group" aria-label="HDF5 write pipeline inside the library">
+        <div class="svgwrap"><svg id="flow" viewBox="0 0 800 520" role="group" aria-label="Standard and GPU-aware HDF5 pipelines in CPU, GPU and storage lanes">
           <defs>
-            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59626d"/></marker>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a929c"/></marker>
+            <marker id="ahx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker>
+            <marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
           </defs>
+          <g id="lf-S"></g>
+          <g id="lf-G"></g>
+        </svg></div>
 
-          <!-- ===== standard (CPU-based) serial pipeline ===== -->
-          <g id="fl-cpu">
-            <rect class="fframe" x="20" y="86" width="760" height="424" rx="10"/>
-            <text class="lbl-s" x="34" y="104">HDF5 library</text>
-            <rect class="fframe" x="40" y="160" width="720" height="196" rx="8"/>
-            <text class="lbl-s" x="740" y="176" text-anchor="end">gather + scatter loop</text>
-            <rect class="fframe" x="284" y="180" width="232" height="164" rx="8"/>
-            <text class="lbl-s" x="400" y="196" text-anchor="middle">type conversion</text>
-            <rect class="fframe" x="292" y="384" width="306" height="118" rx="8"/>
-            <text class="lbl-s" x="445" y="400" text-anchor="middle">I/O pipeline (filters)</text>
-
-            <path class="farrow" d="M400,48 V78" marker-end="url(#ah)"/>
-            <text class="lbl-s" x="410" y="70">H5Dwrite</text>
-            <path class="farrow" d="M400,78 V96 M160,96 H640"/>
-            <path class="farrow" d="M160,96 V108" marker-end="url(#ah)"/>
-            <path class="farrow" d="M640,96 V108" marker-end="url(#ah)"/>
-            <path class="farrow" d="M160,146 V184" marker-end="url(#ah)"/>
-            <path class="farrow" d="M640,146 V184" marker-end="url(#ah)"/>
-            <path class="farrow" d="M260,203 L296,215" marker-end="url(#ah)"/>
-            <path class="farrow" d="M540,203 L504,215" marker-end="url(#ah)"/>
-            <path class="farrow" d="M160,220 V308" marker-end="url(#ah)"/>
-            <path class="farrow" d="M640,220 V308" marker-end="url(#ah)"/>
-            <path class="farrow" d="M400,234 V248" marker-end="url(#ah)"/>
-            <path class="farrow" d="M400,280 V294" marker-end="url(#ah)"/>
-            <path d="M502,311 C532,311 532,265 504,265" fill="none" stroke="#7d8793" stroke-width="3" marker-end="url(#ah)"/>
-            <path class="farrow" d="M298,318 L262,326" marker-end="url(#ah)"/>
-            <path class="farrow" d="M502,318 L538,326" marker-end="url(#ah)"/>
-            <path class="farrow" d="M160,344 V374" marker-end="url(#ah)"/>
-            <path class="farrow" d="M160,408 V420" marker-end="url(#ah)"/>
-            <path class="farrow" d="M160,454 V466" marker-end="url(#ah)"/>
-            <path class="farrow" d="M262,438 L308,426" marker-end="url(#ah)"/>
-            <path class="farrow" d="M308,476 L262,482" marker-end="url(#ah)"/>
-            <path d="M310,472 C290,472 290,424 308,424" fill="none" stroke="#7d8793" stroke-width="3" marker-end="url(#ah)"/>
-            <g class="fboxes"></g>
-          </g>
-
-          <!-- ===== GPU-aware serial pipeline ===== -->
-          <g id="fl-gpu" style="display:none">
-            <rect class="fframe" x="20" y="86" width="760" height="404" rx="10"/>
-            <text class="lbl-s" x="34" y="104">HDF5 library</text>
-            <rect class="fframe" x="40" y="168" width="720" height="122" rx="8"/>
-            <text class="lbl-s" x="400" y="186" text-anchor="middle">gather + scatter loop</text>
-            <rect class="fframe" x="296" y="322" width="420" height="152" rx="8" style="stroke:#76b900"/>
-            <text class="lbl-s" x="506" y="340" text-anchor="middle" style="fill:#4c7f00">GPU-aware I/O pipeline</text>
-
-            <path class="farrow" d="M400,48 V78" marker-end="url(#ah)"/>
-            <text class="lbl-s" x="410" y="70">H5Dwrite</text>
-            <path class="farrow" d="M400,78 V96 M160,96 H640"/>
-            <path class="farrow" d="M160,96 V108" marker-end="url(#ah)"/>
-            <path class="farrow" d="M640,96 V108" marker-end="url(#ah)"/>
-            <path class="farrow" d="M160,146 V218" marker-end="url(#ah)"/>
-            <path class="farrow" d="M160,260 V306" marker-end="url(#ah)"/>
-            <path class="farrow" d="M160,344 V362" marker-end="url(#ah)"/>
-            <path class="farrow" d="M160,400 V418" marker-end="url(#ah)"/>
-            <path class="farrow" d="M262,381 L318,372" marker-end="url(#ah)"/>
-            <path class="farrow" d="M318,444 L262,437" marker-end="url(#ah)"/>
-            <path class="farrow" d="M640,146 V194" marker-end="url(#ah)"/>
-            <path class="farrow" d="M640,232 V242" marker-end="url(#ah)"/>
-            <path class="farrow" d="M560,232 C560,290 590,300 600,354" marker-end="url(#ah)"/>
-            <path class="farrow" d="M690,354 C700,320 715,300 700,282" marker-end="url(#ah)"/>
-            <path d="M318,433 C292,433 292,380 318,380" fill="none" stroke="#76b900" stroke-width="3" marker-end="url(#ah)"/>
-            <g class="fboxes"></g>
-          </g>
-
-          <g id="tok" pointer-events="none">
-            <circle r="13" fill="#fff" opacity="0.85"/>
-            <circle id="tokDot" r="9" fill="#76b900" stroke="#fff" stroke-width="2"/>
-          </g>
-        </svg>
-
-        <div class="caption" id="caption2" aria-live="polite">
-          <div class="k" id="cap2K"></div>
-          <div class="t" id="cap2T"></div>
-          <p class="d" id="cap2D"></p>
-          <p class="d loc" id="cap2L"></p>
+        <div class="cap2grid">
+          <div class="caption" id="capS" aria-live="polite">
+            <div class="k" id="capSK"></div>
+            <div class="t" id="capST"></div>
+            <p class="d" id="capSD"></p>
+            <p class="d loc" id="capSL"></p>
+          </div>
+          <div class="caption gpu" id="capG" aria-live="polite">
+            <div class="k" id="capGK"></div>
+            <div class="t" id="capGT"></div>
+            <p class="d" id="capGD"></p>
+            <p class="d loc" id="capGL"></p>
+          </div>
         </div>
-        <div class="dots" id="dots2"></div>
         <div class="legend">
-          <span><i class="tk" style="background:#2563eb"></i> buffer in host memory (marker and current box)</span>
-          <span><i class="tk" style="background:#76b900"></i> buffer in GPU memory</span>
+          <span><i class="tk" style="background:#2563eb"></i> data in host memory</span>
+          <span><i class="tk" style="background:#76b900"></i> data in GPU memory</span>
+          <span><i class="sw2"></i> library code on the CPU (control only, no data)</span>
+          <span><i class="xl"></i> transfer in or out</span>
           <span><i class="sw"></i> memory-location aware (++) component</span>
         </div>
-        <p class="figcap">The figure is a simplified model of the write path from the talk. Brackets mark stages that run only when necessary, for example type conversion only when the memory type and the file type differ. A read goes through the same stages in the opposite order.</p>
+        <p class="figcap">The figure is a simplified model of the pipelines from the talk. The steps show the order of the stages, not their duration: the figure does not measure speed. Type conversion runs only when the memory type and the file type differ.</p>
       </div>
 
       <h3>3. What I built</h3>
@@ -436,8 +465,8 @@
       function render() {
         var m = st.mode, k = st.step, p = st.p;
         function P(n) { return n < k ? 1 : (n === k ? p : 0); }
-        var col = m === "cpu" ? "#2563eb" : "#76b900";
-        var colSoft = m === "cpu" ? "#dbe7fd" : "#eef7dc";
+        var col = m === "cpu" ? "#4d8dff" : "#76b900";
+        var colSoft = m === "cpu" ? "rgba(77,141,255,.30)" : "rgba(118,185,0,.30)";
         var mk = m === "cpu" ? "ahC" : "ahG";
 
         drawCtrl(ctrlReq, Lreq, P(0), col, mk);
@@ -455,10 +484,16 @@
         hostMem.style.opacity = 1; hostNote.setAttribute("opacity", 0);
 
         var i, t, g;
+        var flowOn = { flowSH: m === "cpu" && k === 2, flowHG: m === "cpu" && k === 4, flowSG: m === "gpu" && k === 2 };
+        Object.keys(flowOn).forEach(function (id) {
+          var el = document.getElementById(id);
+          el.setAttribute("class", "busflow" + (flowOn[id] ? " on" : ""));
+          el.setAttribute("stroke", col);
+        });
         if (m === "cpu") {
           if (k >= 1 && k <= 4) { cpuChip.setAttribute("class", "chip hot-cpu"); cpuTag.textContent = k === 3 ? "busy: filters" : "busy"; cpuTag.setAttribute("opacity", 1); }
-          if (k >= 1 && k <= 4) { gpuTag.textContent = "waiting"; gpuTag.setAttribute("fill", "#5f6670"); gpuTag.setAttribute("opacity", 1); }
-          if (k === 5) { gpuChip.setAttribute("class", "chip hot-gpu"); gpuTag.textContent = "computing"; gpuTag.setAttribute("fill", "#4c7f00"); gpuTag.setAttribute("opacity", 1); }
+          if (k >= 1 && k <= 4) { gpuTag.textContent = "waiting"; gpuTag.setAttribute("fill", "#8b949e"); gpuTag.setAttribute("opacity", 1); }
+          if (k === 5) { gpuChip.setAttribute("class", "chip hot-gpu"); gpuTag.textContent = "computing"; gpuTag.setAttribute("fill", "#76b900"); gpuTag.setAttribute("opacity", 1); }
           var mv = P(2), fl = P(3), cp = P(4);
           for (i = 0; i < 4; i++) {
             t = ease(stag(mv, i));
@@ -471,7 +506,7 @@
         } else {
           if (k === 1) { cpuChip.setAttribute("class", "chip hot-cpu"); cpuTag.textContent = "issues requests"; cpuTag.setAttribute("opacity", 1); }
           if (k >= 2) { hostMem.style.opacity = 0.45; hostNote.setAttribute("opacity", 1); }
-          if (k >= 3) { gpuChip.setAttribute("class", "chip hot-gpu"); gpuTag.textContent = k === 3 ? "busy: nvCOMP kernels" : "computing"; gpuTag.setAttribute("fill", "#4c7f00"); gpuTag.setAttribute("opacity", 1); }
+          if (k >= 3) { gpuChip.setAttribute("class", "chip hot-gpu"); gpuTag.textContent = k === 3 ? "busy: nvCOMP kernels" : "computing"; gpuTag.setAttribute("fill", "#76b900"); gpuTag.setAttribute("opacity", 1); }
           var mv2 = P(2), fl2 = P(3);
           for (i = 0; i < 4; i++) {
             t = ease(stag(mv2, i));
@@ -488,18 +523,34 @@
         document.getElementById("caption").className = "caption" + (m === "gpu" ? " gpu" : "");
         document.getElementById("nodefig").className = "fig" + (m === "gpu" ? " gpu-mode" : "");
         var dots = document.getElementById("dots").children;
-        for (i = 0; i < dots.length; i++) { dots[i].className = i <= k ? "on" : ""; }
+        for (i = 0; i < dots.length; i++) { dots[i].className = i < k ? "on" : (i === k ? "on cur" : ""); }
         var playBtn = document.getElementById("play");
         var atEnd = k === n - 1 && p >= 1;
         playBtn.textContent = st.playing ? "Pause" : (atEnd ? "Replay" : "Play");
         playBtn.setAttribute("aria-label", playBtn.textContent);
       }
 
+      var SHORT = {
+        cpu: ["Request", "POSIX read", "To host", "CPU filters", "Copy to GPU", "Compute"],
+        gpu: ["Request", "GDS read", "To GPU", "GPU kernels", "Ready"]
+      };
+      /* pins on the chips */
+      [["cpuPins", 320, 34], ["gpuPins", 615, 204]].forEach(function (c) {
+        var g = document.getElementById(c[0]), x0 = c[1], y0 = c[2], j, l;
+        for (j = 0; j < 8; j++) {
+          [[x0 + 10 + j * 11.5, y0 - 5, x0 + 10 + j * 11.5, y0], [x0 + 10 + j * 11.5, y0 + 38, x0 + 10 + j * 11.5, y0 + 43]].forEach(function (q) {
+            l = document.createElementNS(NS, "line");
+            l.setAttribute("x1", q[0]); l.setAttribute("y1", q[1]); l.setAttribute("x2", q[2]); l.setAttribute("y2", q[3]);
+            g.appendChild(l);
+          });
+        }
+      });
       function buildDots() {
         var box = document.getElementById("dots"); box.innerHTML = "";
         STEPS[st.mode].forEach(function (s, idx) {
           var b = document.createElement("button");
           b.type = "button"; b.setAttribute("aria-label", "Step " + (idx + 1) + ": " + s[0]);
+          b.innerHTML = "<span class=\"n\">" + (idx + 1) + "</span><span class=\"s\">" + SHORT[st.mode][idx] + "</span>";
           b.addEventListener("click", function () { stop(); st.step = idx; st.p = 1; render(); });
           box.appendChild(b);
         });
@@ -562,127 +613,198 @@
 
       buildDots(); render();
 
-      /* ---------- library flow figure (interactive) ---------- */
+      /* ---------- library flow figure: both pipelines in lanes (interactive) ---------- */
       (function () {
-        var BOX = {
-          cpu: {
-            app: [330, 12, 140, 36, "Application"],
-            chunked: [60, 110, 200, 36, "Chunked"],
-            contig: [540, 110, 200, 36, "Contiguous"],
-            tcC: [60, 186, 200, 34, "[Type convert]"],
-            tcK: [540, 186, 200, 34, "[Type convert]"],
-            allocT: [298, 204, 204, 30, "[Allocate buffer]"],
-            conv: [298, 250, 204, 30, "Convert"],
-            partial: [298, 296, 204, 30, "[Partial I/O]"],
-            cache: [60, 310, 200, 34, "Add to chunk cache"],
-            kwrite: [540, 310, 200, 34, "Write to file"],
-            evict: [60, 376, 200, 32, "Evict from cache"],
-            pipe: [60, 422, 200, 32, "[I/O pipeline]"],
-            write: [60, 468, 200, 32, "Write to file"],
-            alloc: [310, 408, 270, 32, "[Allocate buffer]"],
-            xform: [310, 456, 270, 32, "Transform (filters)"]
-          },
-          gpu: {
-            app: [330, 12, 140, 36, "Application"],
-            chunked: [60, 110, 200, 36, "Chunked"],
-            contig: [540, 110, 200, 36, "Contiguous"],
-            cache: [60, 220, 200, 40, "Add to chunk cache++", "pp"],
-            cpipe: [540, 196, 200, 36, "[I/O pipeline]"],
-            cwrite: [540, 244, 200, 36, "Write to file"],
-            evict: [60, 308, 200, 36, "Evict from cache"],
-            pipe: [60, 364, 200, 36, "[I/O pipeline]"],
-            write: [60, 420, 200, 36, "Write to file"],
-            alloc: [320, 356, 376, 36, "[Allocate buffer++]", "pp"],
-            xform: [320, 416, 376, 36, "Transform / Convert / Transfer", "pp"]
-          }
+        var CX = [169, 282, 396, 509, 622, 736], BW = 100;
+        var OY = { S: 0, G: 268 };
+        function Y(p) { var o = OY[p]; return { top: o + 24, h: o + 68, hb: o + 110, g: o + 152, gb: o + 194, s: o + 221, bot: o + 248, o: o }; }
+
+        /* boxes: [key, column, lane, title, sub, flags] */
+        var BOXES = {
+          S: [
+            ["app", 0, "g", "Application buffer", "GPU memory"],
+            ["hbuf", 1, "h", "Host buffer", "copy of the data"],
+            ["conv", 2, "h", "Type conversion", "CPU code"],
+            ["cache", 3, "h", "Chunk cache", "host memory"],
+            ["filt", 4, "h", "Filters", "compression on CPU"],
+            ["vfd", 5, "h", "File driver (VFD)", "POSIX I/O"],
+            ["file", 5, "s", "HDF5 file", ""]
+          ],
+          G: [
+            ["c0", 0, "h", "API call", "detect GPU pointer", "ctl"],
+            ["c3", 3, "h", "Chunk index", "cache bookkeeping", "ctl"],
+            ["c4", 4, "h", "Launch kernels", "CUDA streams", "ctl"],
+            ["c5", 5, "h", "VFD + cuFile", "GDS request", "ctl"],
+            ["app", 0, "g", "Application buffer", "GPU memory"],
+            ["cache", 3, "g", "Chunk cache++", "GPU memory", "pp"],
+            ["xf", 4, "g", "Convert + filters", "CUDA, nvCOMP", "pp"],
+            ["gds", 4, "s", "GPUDirect Storage", "DMA, no host copy", "gds"],
+            ["file", 5, "s", "HDF5 file", ""]
+          ]
         };
+        function boxGeo(p, b) {
+          var y = Y(p), cy = b[2] === "h" ? y.h : (b[2] === "g" ? y.g : y.s);
+          var h = b[5] === "gds" ? 40 : (b[2] === "s" ? 34 : (b[5] === "ctl" ? 40 : 44));
+          var w = b[5] === "gds" ? 108 : BW;
+          return { x: CX[b[1]] - w / 2, y: cy - h / 2, w: w, h: h, cx: CX[b[1]], cy: cy };
+        }
 
-        var APP_CPU = ["Application calls H5Dwrite", "Standard HDF5 accepts only host pointers. A GPU application must first copy its data from GPU memory to a host buffer (cudaMemcpy) and give HDF5 that buffer.", "g2h"];
-        var APP_GPU = ["Application calls H5Dwrite with a GPU buffer", "No code change. HDF5 detects that the pointer is in GPU memory and builds the pipeline from components that understand GPU memory.", "gpu"];
-        var CHUNKED = ["Layout: chunked", "The dataset is stored as chunks. HDF5 loops over the chunks that the selection touches (the gather + scatter loop)."];
-        var CONTIG = ["Layout: contiguous", "The dataset is stored as one block in the file. There is no chunk cache and no filter pipeline."];
-
-        var ROUTE = {
-          cpu: {
-            chunked: [
-              { k: "app", c: APP_CPU },
-              { k: "chunked", v: [[400, 96], [160, 96]], c: CHUNKED.concat("host") },
-              { k: "tcC", c: ["Is type conversion necessary?", "If the memory datatype and the file datatype differ (for example, byte order or precision), the data goes through type conversion first.", "host"] },
-              { k: "allocT", v: [[272, 203], [272, 219]], c: ["Allocate a conversion buffer", "HDF5 allocates a temporary conversion buffer in host memory.", "host"] },
-              { k: "conv", c: ["Convert", "CPU code converts each element to the file datatype.", "host"] },
-              { k: "partial", c: ["Partial I/O", "If the conversion buffer is smaller than the selection, HDF5 converts and moves the data one piece at a time, and repeats the loop.", "host"] },
-              { k: "cache", v: [[272, 311], [272, 327]], c: ["Add to chunk cache", "Converted, unfiltered chunks are kept in the chunk cache in host memory.", "host"] },
-              { k: "evict", c: ["Evict from cache", "When the cache is full or the dataset closes, chunks leave the cache.", "host"] },
-              { k: "pipe", c: ["I/O filter pipeline", "Each evicted chunk goes through the filter pipeline.", "host"] },
-              { k: "alloc", v: [[285, 438], [285, 424]], c: ["Allocate a filter buffer", "Each filter gets a new buffer in host memory for its output.", "host"] },
-              { k: "xform", c: ["Transform", "Filters, for example compression, run on the CPU, one after the other.", "host"] },
-              { k: "write", v: [[285, 472], [285, 484]], c: ["Write to file", "The virtual file driver writes the filtered chunk with POSIX calls from host memory.", "host"] }
-            ],
-            contig: [
-              { k: "app", c: APP_CPU },
-              { k: "contig", v: [[400, 96], [640, 96]], c: CONTIG.concat("host") },
-              { k: "tcK", c: ["Is type conversion necessary?", "If the memory datatype and the file datatype differ, the data goes through type conversion first.", "host"] },
-              { k: "allocT", v: [[528, 203], [528, 219]], c: ["Allocate a conversion buffer", "HDF5 allocates a temporary conversion buffer in host memory.", "host"] },
-              { k: "conv", c: ["Convert", "CPU code converts each element to the file datatype.", "host"] },
-              { k: "partial", c: ["Partial I/O", "If the conversion buffer is smaller than the selection, HDF5 converts and writes the data one piece at a time.", "host"] },
-              { k: "kwrite", v: [[528, 311], [528, 327]], c: ["Write to file", "The virtual file driver writes the converted data with POSIX calls from host memory.", "host"] }
-            ]
-          },
-          gpu: {
-            chunked: [
-              { k: "app", c: APP_GPU },
-              { k: "chunked", v: [[400, 96], [160, 96]], c: CHUNKED.concat("gpu") },
-              { k: "cache", c: ["Add to chunk cache++", "The chunk goes into a chunk cache in GPU memory, still untransformed. Type conversion is no longer done here: it moved into the I/O pipeline.", "gpu"] },
-              { k: "evict", c: ["Evict from cache", "When the cache is full or the dataset closes, chunks leave the cache. They stay in GPU memory.", "gpu"] },
-              { k: "pipe", c: ["I/O pipeline", "The evicted chunk enters the GPU-aware I/O pipeline.", "gpu"] },
-              { k: "alloc", v: [[290, 382], [290, 374]], c: ["Allocate buffer++", "The pluggable memory allocator puts the output buffer of each stage in GPU memory.", "gpu"] },
-              { k: "xform", c: ["Transform / Convert / Transfer", "Datatype conversion and compression run as CUDA kernels (nvCOMP). A “transfer” filter moves data to the host only if a stage exists only for the CPU.", "gpu"] },
-              { k: "write", v: [[290, 434], [290, 438]], c: ["Write to file with GPUDirect Storage", "The virtual file driver writes the compressed chunk from GPU memory to storage, with no copy through host memory.", "gpu"] }
-            ],
-            contig: [
-              { k: "app", c: APP_GPU },
-              { k: "contig", v: [[400, 96], [640, 96]], c: CONTIG.concat("gpu") },
-              { k: "cpipe", c: ["I/O pipeline", "Contiguous data skips the chunk cache and goes straight into the GPU-aware I/O pipeline.", "gpu"] },
-              { k: "alloc", v: [[528, 214], [528, 374]], c: ["Allocate buffer++", "The pluggable memory allocator puts the conversion buffer in GPU memory.", "gpu"] },
-              { k: "xform", c: ["Convert / Transfer", "Datatype conversion runs as a CUDA kernel. Contiguous datasets have no compression filters.", "gpu"] },
-              { k: "cwrite", v: [[720, 434], [720, 262]], c: ["Write to file with GPUDirect Storage", "The virtual file driver writes the data from GPU memory to storage, with no copy through host memory.", "gpu"] }
-            ]
+        /* arrows: id, kind, points (write direction), ends, label {write, read, x, y, anchor}, only */
+        function arrows(p) {
+          var y = Y(p);
+          if (p === "S") {
+            return [
+              { id: "a1", kind: "farrow", pts: [[332, y.h], [346, y.h]], ends: ["hbuf", "conv"] },
+              { id: "a2", kind: "farrow", pts: [[446, y.h], [459, y.h]], ends: ["conv", "cache"] },
+              { id: "a3", kind: "farrow", pts: [[559, y.h], [572, y.h]], ends: ["cache", "filt"] },
+              { id: "a4", kind: "farrow", pts: [[672, y.h], [686, y.h]], ends: ["filt", "vfd"] },
+              { id: "byp", kind: "byp", pts: [[396, y.h - 22], [396, y.o + 40], [736, y.o + 40], [736, y.h - 22]], ends: ["conv", "vfd"], only: "contig",
+                label: { write: "contiguous: no chunk cache, no filters", read: "contiguous: no chunk cache, no filters", x: 566, y: y.o + 36, anchor: "middle", cls: "note-s" } },
+              { id: "tin", kind: "xfer", pts: [[200, y.g - 22], [250, y.h + 22]], ends: ["app", "hbuf"],
+                label: { write: "PCIe copy (cudaMemcpy)", read: "PCIe copy (cudaMemcpy)", x: 246, y: y.o + 128, anchor: "start" } },
+              { id: "tout", kind: "xfer", pts: [[736, y.h + 22], [736, y.s - 17]], ends: ["vfd", "file"],
+                label: { write: "POSIX write", read: "POSIX read", x: 726, y: y.o + 156, anchor: "end" } }
+            ];
           }
-        };
+          return [
+            { id: "g1", kind: "farrow", pts: [[219, y.g], [459, y.g]], ends: ["app", "cache"],
+              label: { write: "no host copy, no CPU conversion", read: "no host copy, no CPU conversion", x: 339, y: y.g - 8, anchor: "middle", cls: "note-s" } },
+            { id: "g2", kind: "farrow", pts: [[559, y.g], [572, y.g]], ends: ["cache", "xf"] },
+            { id: "bypg", kind: "byp", pts: [[169, y.g + 22], [169, y.g + 36], [622, y.g + 36], [622, y.g + 22]], ends: ["app", "xf"], only: "contig",
+              label: { write: "contiguous: no chunk cache", read: "contiguous: no chunk cache", x: 330, y: y.g + 32, anchor: "middle", cls: "note-s" } },
+            { id: "gds", kind: "xfer", pts: [[644, y.g + 22], [644, y.s - 20]], ends: ["xf", "gds"], name: "GPUDirect Storage" },
+            { id: "gdsf", kind: "xfer", pts: [[676, y.s], [686, y.s]], ends: ["gds", "file"], name: "GPUDirect Storage" },
+            { id: "k0", kind: "ctlarrow", pts: [[169, y.h + 20], [169, y.g - 22]], ctl: "c0", fixed: true },
+            { id: "k3", kind: "ctlarrow", pts: [[509, y.h + 20], [509, y.g - 22]], ctl: "c3", fixed: true },
+            { id: "k4", kind: "ctlarrow", pts: [[622, y.h + 20], [622, y.g - 22]], ctl: "c4", fixed: true },
+            { id: "k5", kind: "ctlarrow", pts: [[736, y.h + 20], [664, y.s - 20]], ctl: "c5", fixed: true }
+          ];
+        }
 
-        var GPUC = [118, 185, 0], HOSTC = [37, 99, 235];
+        /* routes: k = data box, ctl = CPU control box, x = transfer arrow, v = waypoints, l = data location */
+        function routes(p, dir, lay) {
+          var y = Y(p);
+          if (p === "S" && dir === "write") {
+            var sw = [
+              { k: "app", l: "g", t: "Data starts in GPU memory", d: "The GPU application has its result in GPU memory. Standard HDF5 accepts only host pointers." },
+              { k: "hbuf", x: "tin", v: [[200, y.g - 22], [250, y.h + 22]], l: "g2h", t: "Transfer in: GPU → host", d: "Before H5Dwrite, the application copies the whole buffer over PCIe into host memory (cudaMemcpy)." },
+              { k: "conv", l: "h", t: "Type conversion on the CPU", d: "If the memory type and the file type differ, CPU code converts each element in a host buffer." }
+            ];
+            if (lay === "chunked") {
+              sw.push(
+                { k: "cache", l: "h", t: "Chunk cache in host memory", d: "HDF5 keeps the unfiltered chunks in a cache in host memory." },
+                { k: "filt", l: "h", t: "Filters on the CPU", d: "When a chunk leaves the cache, CPU cores compress it, one filter after the other." },
+                { k: "vfd", l: "h", t: "File driver (VFD)", d: "The virtual file driver gets the compressed chunk. The chunk is still in host memory." });
+            } else {
+              sw.push({ k: "vfd", v: [[396, y.o + 40], [736, y.o + 40]], l: "h", t: "File driver (VFD)", d: "Contiguous data has no chunk cache and no filters. The converted data goes to the virtual file driver in host memory." });
+            }
+            sw.push({ k: "file", x: "tout", l: "h2s", t: "Transfer out: host → storage", d: "The file driver writes the data from host memory to the file with POSIX write calls." });
+            return sw;
+          }
+          if (p === "S") {
+            var sr = [
+              { k: "file", l: "s", t: "Data starts in the file", d: "The application calls H5Dread with a host buffer, because standard HDF5 accepts only host pointers." },
+              { k: "vfd", x: "tout", l: "s2h", t: "Transfer in: storage → host", d: "The file driver reads the data from the file into host memory with POSIX read calls." }
+            ];
+            if (lay === "chunked") {
+              sr.push(
+                { k: "filt", l: "h", t: "Filters on the CPU", d: "CPU cores decompress the chunk, one filter after the other." },
+                { k: "cache", l: "h", t: "Chunk cache in host memory", d: "The decompressed chunk goes into the cache in host memory." },
+                { k: "conv", l: "h", t: "Type conversion on the CPU", d: "If the file type and the memory type differ, CPU code converts each element." });
+            } else {
+              sr.push({ k: "conv", v: [[736, y.o + 40], [396, y.o + 40]], l: "h", t: "Type conversion on the CPU", d: "Contiguous data has no filters and no chunk cache. If the types differ, CPU code converts each element." });
+            }
+            sr.push(
+              { k: "hbuf", l: "h", t: "Result in the host buffer", d: "HDF5 puts the result in the application's host buffer, and H5Dread returns." },
+              { k: "app", x: "tin", v: [[250, y.h + 22], [200, y.g - 22]], l: "h2g", t: "Transfer out: host → GPU", d: "The application copies the data over PCIe to GPU memory (cudaMemcpy). This copy is uncompressed, so it is larger than the chunks in the file." });
+            return sr;
+          }
+          if (dir === "write") {
+            var gw = [{ k: "app", ctl: "c0", l: "g", t: "H5Dwrite with a GPU buffer", d: "No code change. On the CPU, HDF5 detects that the pointer is in GPU memory and builds a GPU pipeline. The data does not move." }];
+            if (lay === "chunked") {
+              gw.push(
+                { k: "cache", ctl: "c3", l: "g", t: "Chunk cache++ in GPU memory", d: "The chunk goes into a cache in GPU memory. The CPU keeps only the chunk index and the cache bookkeeping." },
+                { k: "xf", ctl: "c4", l: "g", t: "Convert and filters on the GPU", d: "The CPU launches CUDA kernels. They convert the datatype and compress the chunk with nvCOMP, in GPU memory." });
+            } else {
+              gw.push({ k: "xf", ctl: "c4", v: [[169, y.g + 36], [622, y.g + 36]], l: "g", t: "Convert on the GPU", d: "Contiguous data has no chunk cache and no filters. The CPU launches a CUDA kernel that converts the datatype in GPU memory." });
+            }
+            gw.push(
+              { k: "gds", ctl: "c5", x: ["gds"], l: "g2s", t: "Transfer out: GPUDirect Storage", d: "The file driver on the CPU calls cuFile with the GPU buffer address. GPUDirect Storage starts a DMA between GPU memory and the NVMe device. There is no bounce buffer in host memory." },
+              { k: "file", x: ["gdsf"], l: "s", t: "Data in the file", d: lay === "chunked" ? "Only the compressed chunk crossed the interconnect, and the CPU never touched the data." : "The data went from GPU memory to storage, and the CPU never touched the data." });
+            return gw;
+          }
+          var gr = [
+            { k: "file", ctl: "c0", l: "s", t: "H5Dread with a GPU buffer", d: "No code change. On the CPU, HDF5 detects that the destination is in GPU memory and builds a GPU pipeline." },
+            { k: "gds", ctl: "c5", x: ["gdsf"], l: "s", t: "Transfer in: GPUDirect Storage", d: "The file driver on the CPU calls cuFile with the GPU buffer address. GPUDirect Storage starts a DMA from the NVMe device. There is no bounce buffer in host memory." },
+            { k: "xf", x: ["gds"], l: "s2g", t: "Data lands in GPU memory", d: lay === "chunked" ? "The DMA puts the compressed chunk straight into GPU memory. Only compressed bytes cross the interconnect." : "The DMA puts the data straight into GPU memory." }
+          ];
+          if (lay === "chunked") {
+            gr.push(
+              { k: "xf", ctl: "c4", l: "g", t: "Filters and convert on the GPU", d: "The CPU launches CUDA kernels. nvCOMP decompresses the chunk, and a kernel converts the datatype." },
+              { k: "cache", ctl: "c3", l: "g", t: "Chunk cache++ in GPU memory", d: "The decompressed chunk stays in GPU memory. The CPU updates the chunk index." },
+              { k: "app", ctl: "c0", l: "g", t: "Result in the GPU buffer", d: "HDF5 copies the selected elements into the application buffer in GPU memory, and H5Dread returns. Only compressed data crossed the interconnect." });
+          } else {
+            gr.push(
+              { k: "xf", ctl: "c4", l: "g", t: "Convert on the GPU", d: "Contiguous data has no filters. The CPU launches a CUDA kernel that converts the datatype in GPU memory." },
+              { k: "app", ctl: "c0", v: [[622, y.g + 36], [169, y.g + 36]], l: "g", t: "Result in the GPU buffer", d: "The data goes into the application buffer in GPU memory, and H5Dread returns. The data never went through host memory." });
+          }
+          return gr;
+        }
+
+        var COL = { g: [118, 185, 0], h: [37, 99, 235], s: [107, 114, 128] };
+        var NAME = { g: "GPU memory", h: "host memory", s: "storage" };
         function mix(a, b, t) { return "rgb(" + [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * t); }).join(",") + ")"; }
+        function mk(tag, attrs, parent) {
+          var e = document.createElementNS(NS, tag);
+          Object.keys(attrs).forEach(function (a) { e.setAttribute(a, attrs[a]); });
+          if (parent) { parent.appendChild(e); }
+          return e;
+        }
 
-        /* build the boxes */
-        var EL = { cpu: {}, gpu: {} };
-        ["cpu", "gpu"].forEach(function (m) {
-          var host = document.querySelector("#fl-" + m + " .fboxes");
-          Object.keys(BOX[m]).forEach(function (k) {
-            var b = BOX[m][k], flags = b[5] || "";
-            var g = document.createElementNS(NS, "g");
-            g.setAttribute("data-k", k); g.setAttribute("role", "button"); g.setAttribute("tabindex", "0");
-            g.setAttribute("aria-label", b[4]);
-            var r = document.createElementNS(NS, "rect");
-            r.setAttribute("x", b[0]); r.setAttribute("y", b[1]); r.setAttribute("width", b[2]); r.setAttribute("height", b[3]); r.setAttribute("rx", 4);
-            var t = document.createElementNS(NS, "text");
-            t.setAttribute("class", "lbl"); t.setAttribute("x", b[0] + b[2] / 2); t.setAttribute("y", b[1] + b[3] / 2 + 4.5); t.setAttribute("text-anchor", "middle");
-            t.textContent = b[4];
-            g.appendChild(r); g.appendChild(t);
-            g.addEventListener("click", function () { jump(k); });
-            g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jump(k); } });
-            host.appendChild(g);
-            EL[m][k] = g;
+        var st = { dir: "write", lay: "chunked", playing: false };
+        var P = {
+          S: { step: 0, p: 1, moving: false, R: [], box: {}, geo: {}, arr: [], arrEl: {}, lblEl: {}, tok: null, dot: null, name: "Standard HDF5" },
+          G: { step: 0, p: 1, moving: false, R: [], box: {}, geo: {}, arr: [], arrEl: {}, lblEl: {}, tok: null, dot: null, name: "GPU-aware HDF5" }
+        };
+
+        /* build the static drawing of each panel */
+        ["S", "G"].forEach(function (p) {
+          var g = document.getElementById("lf-" + p), y = Y(p), pn = P[p];
+          mk("text", { "class": "ptitle", x: 4, y: y.o + 16 }, g).textContent = p === "S" ? "Standard HDF5: CPU-based pipeline" : "GPU-aware HDF5: GPU-native pipeline";
+          [["h", y.top, y.hb, "CPU", "host memory", "#2563eb", "lane-h"], ["g", y.hb, y.gb, "GPU", "GPU memory", "#4c7f00", "lane-g"], ["s", y.gb, y.bot, "Storage", "NVMe / file", "#4b5563", "lane-s"]].forEach(function (L) {
+            mk("rect", { "class": L[6], x: 0, y: L[1], width: 800, height: L[2] - L[1] }, g);
+            mk("rect", { x: 0, y: L[1], width: 4, height: L[2] - L[1], fill: L[5] }, g);
+            var mid = (L[1] + L[2]) / 2;
+            var t = mk("text", { "class": "lane-lbl", x: 12, y: mid - 2, fill: L[5] }, g); t.textContent = L[3];
+            mk("text", { "class": "lane-sub", x: 12, y: mid + 12 }, g).textContent = L[4];
           });
+          mk("line", { x1: 0, x2: 800, y1: y.hb, y2: y.hb, stroke: "#fff", "stroke-width": 2 }, g);
+          mk("line", { x1: 0, x2: 800, y1: y.gb, y2: y.gb, stroke: "#fff", "stroke-width": 2 }, g);
+
+          pn.arr = arrows(p);
+          pn.arr.forEach(function (a) {
+            var marker = a.kind === "xfer" ? "url(#ahx)" : (a.kind === "ctlarrow" ? "url(#ahc)" : "url(#ah)");
+            pn.arrEl[a.id] = mk("path", { "class": a.kind, "marker-end": marker }, g);
+            if (a.label) { pn.lblEl[a.id] = mk("text", { "class": a.label.cls || "xlbl", x: a.label.x, y: a.label.y, "text-anchor": a.label.anchor }, g); }
+          });
+
+          BOXES[p].forEach(function (b) {
+            var geo = boxGeo(p, b), k = b[0];
+            var bg = mk("g", { "data-k": k, role: "button", tabindex: "0", "aria-label": b[3] + (b[4] ? ", " + b[4] : "") }, g);
+            mk("rect", { x: geo.x, y: geo.y, width: geo.w, height: geo.h, rx: 3 }, bg);
+            mk("text", { "class": "bt", x: geo.cx, y: b[4] ? geo.cy - 2 : geo.cy + 4, "text-anchor": "middle" }, bg).textContent = b[3];
+            if (b[4]) { mk("text", { "class": "bs", x: geo.cx, y: geo.cy + 12, "text-anchor": "middle" }, bg).textContent = b[4]; }
+            bg.addEventListener("click", function () { jump(p, k); });
+            bg.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jump(p, k); } });
+            pn.box[k] = bg; pn.geo[k] = geo; pn.flags = pn.flags || {}; pn.flags[k] = b[5] || "";
+          });
+
+          pn.tok = mk("g", { "pointer-events": "none", opacity: 0 }, g);
+          mk("circle", { r: 12, fill: "#fff", opacity: 0.85 }, pn.tok);
+          pn.dot = mk("circle", { r: 8, fill: "#76b900", stroke: "#fff", "stroke-width": 2 }, pn.tok);
         });
 
-        var s2 = { mode: "cpu", lay: "chunked", step: 0, p: 1, playing: false };
-        function route() { return ROUTE[s2.mode][s2.lay]; }
-        function ctr(k) { var b = BOX[s2.mode][k]; return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
-        function stepPts(i) {
-          var R = route();
-          if (i === 0) { return [ctr("app"), ctr("app")]; }
-          return [ctr(R[i - 1].k)].concat(R[i].v || [], [ctr(R[i].k)]);
-        }
+        function ptsD(pts) { return pts.map(function (q, i) { return (i ? "L" : "M") + q[0] + "," + q[1]; }).join(" "); }
         function alongPts(pts, t) {
           var seg = [], tot = 0, i;
           for (i = 1; i < pts.length; i++) { var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); tot += d; }
@@ -697,120 +819,155 @@
           }
           return pts[pts.length - 1];
         }
+        function ctr(pn, k) { var g = pn.geo[k]; return [g.cx, g.cy]; }
+        function stepPts(pn, i) {
+          if (i === 0) { var c = ctr(pn, pn.R[0].k); return [c, c]; }
+          return [ctr(pn, pn.R[i - 1].k)].concat(pn.R[i].v || [], [ctr(pn, pn.R[i].k)]);
+        }
+        function locCls(l) { return l.length === 3 ? l.charAt(2) : l; }
+        function xferLabel(pn, id) { if (typeof id !== "string") { id = id[0]; } var a = pn.arr.filter(function (q) { return q.id === id; })[0]; return a ? (a.name || (a.label ? a.label[st.dir] : id)) : id; }
 
-        function render2() {
-          var m = s2.mode, R = route(), k = s2.step, p = s2.p;
-          document.getElementById("fl-cpu").style.display = m === "cpu" ? "" : "none";
-          document.getElementById("fl-gpu").style.display = m === "gpu" ? "" : "none";
-          document.getElementById("flowfig").className = "fig" + (m === "gpu" ? " gpu-mode" : "");
+        function load() {
+          ["S", "G"].forEach(function (p) {
+            var pn = P[p];
+            pn.R = routes(p, st.dir, st.lay); pn.step = 0; pn.p = 1; pn.moving = false;
+            pn.arr.forEach(function (a) {
+              var pts = (st.dir === "read" && !a.fixed) ? a.pts.slice().reverse() : a.pts;
+              pn.arrEl[a.id].setAttribute("d", ptsD(pts));
+              if (a.label) { pn.lblEl[a.id].textContent = a.label[st.dir]; }
+            });
+          });
+        }
 
+        function renderPanel(p) {
+          var pn = P[p], R = pn.R, k = pn.step, s = R[k], cap = "cap" + p;
           var onRoute = {}, seen = {};
-          R.forEach(function (s, i) { onRoute[s.k] = true; if (i < k) { seen[s.k] = true; } });
-          var other = m === "cpu" ? "gpu" : "cpu";
-          Object.keys(EL[other]).forEach(function (key) { EL[other][key].setAttribute("class", "fbox"); });
-          Object.keys(EL[m]).forEach(function (key) {
-            var flags = BOX[m][key][5] || "";
-            var cls = "fbox" + (flags.indexOf("pp") >= 0 ? " pp" : "");
-            if (key === R[k].k) { cls += R[k].c[2] === "gpu" ? " cur g" : " cur h"; }
+          R.forEach(function (q, i) {
+            onRoute[q.k] = true; if (q.ctl) { onRoute[q.ctl] = true; }
+            if (i < k) { seen[q.k] = true; if (q.ctl) { seen[q.ctl] = true; } }
+          });
+          Object.keys(pn.box).forEach(function (key) {
+            var fl = pn.flags[key], cls = "fbox" + (fl ? " " + fl : "");
+            if (key === s.k) { cls += " cur " + locCls(s.l); }
+            else if (key === s.ctl) { cls += " cur c"; }
             else if (!onRoute[key]) { cls += " off"; }
             else if (seen[key]) { cls += " seen"; }
-            EL[m][key].setAttribute("class", cls);
+            pn.box[key].setAttribute("class", cls);
+          });
+          pn.arr.forEach(function (a) {
+            var el = pn.arrEl[a.id], cls = a.kind, off;
+            if (a.kind === "ctlarrow") { off = !onRoute[a.ctl]; if (s.ctl === a.ctl) { cls += " on"; } }
+            else { off = (a.only && a.only !== st.lay) || !onRoute[a.ends[0]] || !onRoute[a.ends[1]]; }
+            var xOn = s.x && (s.x === a.id || (s.x.indexOf && s.x.indexOf(a.id) >= 0 && typeof s.x !== "string"));
+            if (a.kind === "xfer" && xOn) { cls += " on"; }
+            el.setAttribute("class", cls);
+            el.style.opacity = off ? 0.2 : "";
+            if (pn.lblEl[a.id]) {
+              pn.lblEl[a.id].setAttribute("class", (a.label.cls || "xlbl") + (xOn ? " on" : ""));
+              pn.lblEl[a.id].style.opacity = off ? 0.3 : "";
+            }
           });
 
-          var xy = alongPts(stepPts(k), ease(p));
-          var tok = document.getElementById("tok");
-          tok.setAttribute("transform", "translate(" + xy[0].toFixed(1) + "," + xy[1].toFixed(1) + ")");
-          tok.setAttribute("opacity", (k === 0 || p >= 1) ? 0 : (p < 0.85 ? 1 : (1 - p) / 0.15).toFixed(2));
-          var loc = R[k].c[2];
-          var col = loc === "gpu" ? mix(GPUC, GPUC, 0) : (loc === "host" ? mix(HOSTC, HOSTC, 0) : mix(GPUC, HOSTC, ease(p)));
-          document.getElementById("tokDot").setAttribute("fill", col);
+          var xy = alongPts(stepPts(pn, k), ease(pn.p));
+          pn.tok.setAttribute("transform", "translate(" + xy[0].toFixed(1) + "," + xy[1].toFixed(1) + ")");
+          pn.tok.setAttribute("opacity", (k === 0 || pn.p >= 1) ? 0 : (pn.p < 0.85 ? 1 : (1 - pn.p) / 0.15).toFixed(2));
+          var l = s.l, col = l.length === 3 ? mix(COL[l.charAt(0)], COL[l.charAt(2)], ease(pn.p)) : mix(COL[l], COL[l], 0);
+          pn.dot.setAttribute("fill", col);
 
-          var hostN = R.filter(function (s) { return s.c[2] === "host"; }).length;
-          document.getElementById("cap2K").textContent = (m === "cpu" ? "Standard HDF5" : "GPU-aware HDF5") + " · " + (s2.lay === "chunked" ? "chunked" : "contiguous") + " · step " + (k + 1) + " of " + R.length;
-          document.getElementById("cap2T").textContent = R[k].c[0];
-          document.getElementById("cap2D").textContent = R[k].c[1];
-          var locTxt = loc === "gpu" ? "Buffer: GPU memory" : (loc === "host" ? "Buffer: host memory" : "Buffer: GPU memory → host memory (copy by the application)");
-          document.getElementById("cap2L").textContent = locTxt + "  ·  On this path, the buffer is in host memory at " + hostN + " of " + R.length + " stages.";
-          document.getElementById("cap2L").style.color = loc === "gpu" ? "#4c7f00" : "#2563eb";
-          document.getElementById("caption2").className = "caption" + (m === "gpu" ? " gpu" : "");
+          var atEnd = k === R.length - 1 && pn.p >= 1;
+          document.getElementById(cap + "K").textContent = pn.name + " · " + st.dir + " · " + (st.lay === "chunked" ? "chunked" : "contiguous") + " · step " + (k + 1) + " of " + R.length + (atEnd ? " · done" : "");
+          document.getElementById(cap + "T").textContent = s.t;
+          document.getElementById(cap + "D").textContent = s.d;
+          var where = l.length === 3 ? "Transfer: " + NAME[l.charAt(0)] + " → " + NAME[l.charAt(2)] : "Data: " + NAME[l];
+          var xs = R.filter(function (q) { return q.x && q.l.length === 3; }).map(function (q) { return xferLabel(pn, q.x); });
+          var L = document.getElementById(cap + "L");
+          L.textContent = where + " · Transfers on this path: " + xs.length + " (" + xs.join(", ") + ")";
+          L.style.color = locCls(l) === "g" ? "#4c7f00" : (locCls(l) === "h" ? "#2563eb" : "#4b5563");
+        }
 
-          var dots = document.getElementById("dots2");
-          if (dots.children.length !== R.length) {
-            dots.innerHTML = "";
-            R.forEach(function (s, idx) {
-              var b = document.createElement("button");
-              b.type = "button"; b.setAttribute("aria-label", "Step " + (idx + 1) + ": " + s.c[0]);
-              b.addEventListener("click", function () { stop2(); s2.step = idx; s2.p = 1; render2(); });
-              dots.appendChild(b);
-            });
-          }
-          for (var i = 0; i < dots.children.length; i++) { dots.children[i].className = i <= k ? "on" : ""; }
-          var atEnd = k === R.length - 1 && p >= 1;
+        function render2() {
+          renderPanel("S"); renderPanel("G");
+          var allEnd = ["S", "G"].every(function (p) { return P[p].step === P[p].R.length - 1 && P[p].p >= 1; });
           var pb = document.getElementById("play2");
-          pb.textContent = s2.playing ? "Pause" : (atEnd ? "Replay" : "Play");
+          pb.textContent = st.playing ? "Pause" : (allEnd ? "Replay" : "Play");
           pb.setAttribute("aria-label", pb.textContent);
         }
 
-        function jump(key) {
-          var R = route();
-          for (var i = 0; i < R.length; i++) {
-            if (R[i].k === key) { stop2(); s2.step = i; s2.p = 1; render2(); return; }
+        function jump(p, key) {
+          stop2();
+          var pn = P[p];
+          for (var i = 0; i < pn.R.length; i++) {
+            if (pn.R[i].k === key || pn.R[i].ctl === key) { pn.step = i; pn.p = 1; render2(); return; }
           }
-          stop2(); render2();
-          document.getElementById("cap2T").textContent = "Not on this path";
-          document.getElementById("cap2D").textContent = "This stage is not used for a " + (s2.lay === "chunked" ? "chunked" : "contiguous") + " dataset. Select the other layout to see it.";
-          document.getElementById("cap2L").textContent = "";
+          render2();
+          var cap = "cap" + p;
+          document.getElementById(cap + "T").textContent = "Not on this path";
+          document.getElementById(cap + "D").textContent = "This stage is not used for a " + st.dir + " of a " + (st.lay === "chunked" ? "chunked" : "contiguous") + " dataset. Select the other layout to see it.";
+          document.getElementById(cap + "L").textContent = "";
         }
 
-        var DUR2 = 1100, HOLD2 = 1300, last2 = 0, held2 = 0, raf2 = 0;
+        /* 25% faster than before: 1100 ms move -> 825 ms, 1300 ms hold -> 975 ms */
+        var DUR2 = 825, HOLD2 = 975, gp = 1, last2 = 0, held2 = 0, raf2 = 0;
         function frame2(ts) {
-          if (!s2.playing) { return; }
+          if (!st.playing) { return; }
           var dt = last2 ? ts - last2 : 16; last2 = ts;
-          if (s2.p < 1) { s2.p = Math.min(1, s2.p + dt / DUR2); held2 = 0; }
+          if (gp < 1) { gp = Math.min(1, gp + dt / DUR2); held2 = 0; }
           else {
             held2 += dt;
             if (held2 >= HOLD2) {
-              if (s2.step < route().length - 1) { s2.step++; s2.p = 0; held2 = 0; }
-              else { s2.playing = false; }
+              var any = false;
+              ["S", "G"].forEach(function (p) {
+                var pn = P[p];
+                if (pn.step < pn.R.length - 1) { pn.step++; pn.moving = true; any = true; } else { pn.moving = false; }
+              });
+              if (any) { gp = 0; held2 = 0; } else { st.playing = false; }
             }
           }
+          ["S", "G"].forEach(function (p) { if (P[p].moving) { P[p].p = gp; } });
           render2();
-          if (s2.playing) { raf2 = requestAnimationFrame(frame2); }
+          if (st.playing) { raf2 = requestAnimationFrame(frame2); }
         }
         function play2() {
-          if (s2.step === route().length - 1 && s2.p >= 1) { s2.step = 0; s2.p = 1; }
-          s2.playing = true; last2 = 0; held2 = 0;
+          var allEnd = ["S", "G"].every(function (p) { return P[p].step === P[p].R.length - 1; });
+          if (allEnd) { ["S", "G"].forEach(function (p) { P[p].step = 0; P[p].p = 1; }); }
+          ["S", "G"].forEach(function (p) { P[p].p = 1; P[p].moving = false; });
+          st.playing = true; last2 = 0; held2 = 0; gp = 1;
           cancelAnimationFrame(raf2); raf2 = requestAnimationFrame(frame2); render2();
         }
-        function stop2() { s2.playing = false; cancelAnimationFrame(raf2); }
+        function stop2() {
+          st.playing = false; cancelAnimationFrame(raf2);
+          ["S", "G"].forEach(function (p) { P[p].p = 1; P[p].moving = false; });
+        }
+        function stepAll(d) {
+          stop2();
+          ["S", "G"].forEach(function (p) { var pn = P[p]; pn.step = Math.max(0, Math.min(pn.R.length - 1, pn.step + d)); });
+          render2();
+        }
 
         document.getElementById("play2").addEventListener("click", function () {
-          if (reduce) { var n = route().length; s2.step = s2.step < n - 1 ? s2.step + 1 : 0; s2.p = 1; render2(); return; }
-          if (s2.playing) { stop2(); render2(); } else { play2(); }
+          if (reduce) {
+            var allEnd = ["S", "G"].every(function (p) { return P[p].step === P[p].R.length - 1; });
+            if (allEnd) { ["S", "G"].forEach(function (p) { P[p].step = 0; }); render2(); } else { stepAll(1); }
+            return;
+          }
+          if (st.playing) { stop2(); render2(); } else { play2(); }
         });
-        document.getElementById("next2").addEventListener("click", function () {
-          stop2();
-          if (s2.p < 1) { s2.p = 1; } else if (s2.step < route().length - 1) { s2.step++; s2.p = 1; }
-          render2();
-        });
-        document.getElementById("prev2").addEventListener("click", function () {
-          stop2(); if (s2.step > 0) { s2.step--; } s2.p = 1; render2();
-        });
+        document.getElementById("next2").addEventListener("click", function () { stepAll(1); });
+        document.getElementById("prev2").addEventListener("click", function () { stepAll(-1); });
         function bindSeg(id, attr, key) {
           var btns = document.querySelectorAll("#" + id + " button");
           Array.prototype.forEach.call(btns, function (b) {
             b.addEventListener("click", function () {
-              stop2(); s2[key] = b.getAttribute(attr); s2.step = 0; s2.p = 1;
+              stop2(); st[key] = b.getAttribute(attr);
               Array.prototype.forEach.call(btns, function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
-              document.getElementById("dots2").innerHTML = "";
-              render2();
+              load(); render2();
               if (!reduce) { play2(); }
             });
           });
         }
-        bindSeg("seg2mode", "data-mode", "mode");
+        bindSeg("seg2dir", "data-dir", "dir");
         bindSeg("seg2lay", "data-lay", "lay");
-        render2();
+        load(); render2();
       })();
     })();
     </script>
