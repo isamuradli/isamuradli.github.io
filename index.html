@@ -181,13 +181,12 @@
                 </a>
                 <br>
                 <em>NVIDIA internship</em>, 2025, with <a href="https://scholar.google.com/citations?user=pehCCYcAAAAJ&hl=en">Quincey Koziol</a>
-                <br>
-                <a href="projects.html#gpu-io">interactive pipeline visualization</a>
                 <p></p>
                 <p>
                   A GPU-native read and write path for HDF5, so scientific data can stay on the GPU instead of going through host memory.
                   I worked on buffer-location detection (no application changes), a pluggable memory allocator and a GPU-side chunk cache,
                   GPU filters and type conversion built on nvCOMP and custom CUDA kernels, and Virtual File Driver support for GPUDirect Storage.
+                  The result was <strong>up to 10x faster end-to-end performance</strong> and <strong>44x faster compression with nvCOMP</strong>.
                 </p>
               </td>
             </tr>
