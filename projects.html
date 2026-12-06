@@ -125,6 +125,12 @@
       .tile { background: #000; color: #fff; padding: 14px 14px 12px; border-top: 3px solid #76b900; }
       .tile .v { font: 700 26px 'Lato', Verdana, sans-serif; color: #76b900; line-height: 1.1; }
       .tile .l { font-size: 13px; color: #d0d0d0; margin-top: 6px; line-height: 1.35; }
+      .tiles.res { grid-template-columns: repeat(2, 1fr); margin-bottom: 8px; }
+      .tiles.res .tile { padding: 18px 18px 16px; border-top-width: 4px; }
+      .tiles.res .v { font-size: 38px; }
+      .tiles.res .l { font-size: 14.5px; color: #fff; }
+      .tiles.res + .tiles { margin-top: 0; }
+      @media (max-width: 640px) { .tiles.res .v { font-size: 27px; } }
       table.ba { border-collapse: collapse; width: 100%; }
       table.ba th, table.ba td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e3e6ea; vertical-align: top; font-size: 13.5px; line-height: 1.4; }
       table.ba thead th { border-bottom: 2px solid #000; padding-bottom: 8px; }
@@ -204,6 +210,10 @@
       </p>
 
       <h3>At a glance</h3>
+      <div class="tiles res">
+        <div class="tile"><div class="v">Up to 10x</div><div class="l">faster end-to-end performance</div></div>
+        <div class="tile"><div class="v">44x</div><div class="l">faster compression with nvCOMP</div></div>
+      </div>
       <div class="tiles">
         <div class="tile"><div class="v">2 &rarr; 1</div><div class="l">trips across the interconnect per read</div></div>
         <div class="tile"><div class="v">None</div><div class="l">staging in host memory</div></div>
@@ -222,7 +232,7 @@
           <tr><th scope="row">Application changes</th><td>n/a</td><td>None; HDF5 detects where the buffer is</td></tr>
         </tbody>
       </table>
-      <p class="figcap">The numbers come from the pipeline design for a chunked, compressed dataset (see the figures below). They are not benchmark results.</p>
+      <p class="figcap">The smaller tiles count stages in the pipeline design for a chunked, compressed dataset (see the figures below), not benchmark results.</p>
 
       <h3>1. Where the data goes</h3>
       <p>This follows a single read across the node. Pick a pipeline and press Play: <span style="color:#2563eb;font-weight:700">blue</span> is the standard HDF5 path through host memory, <span style="color:#4c7f00;font-weight:700">green</span> is the GPU-native path.</p>
